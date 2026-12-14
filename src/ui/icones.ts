@@ -1,5 +1,5 @@
 import {
-  Box, ChevronDown, Clapperboard, Eye, Footprints, Gauge, ListTree, Map as Carte, Moon, PenLine, Ruler, Scan, Scissors, Search, Settings, Sun, Sunset, User, X,
+  Box, ChevronDown, CircleCheck, CloudOff, LogOut, RefreshCw, Clapperboard, Eye, Footprints, Gauge, ListTree, Map as Carte, Moon, PenLine, Ruler, Scan, Scissors, Search, Settings, Sun, Sunset, User, X,
   type IconNode,
 } from 'lucide';
 
@@ -8,7 +8,7 @@ const ICONES: Record<string, IconNode> = {
   maquette: Box, plan: Carte, visite: Footprints, elements: ListTree, bilans: Gauge,
   mesure: Ruler, coupe: Scissors, traits: PenLine, recentrer: Scan, oeil: Eye,
   jour: Sun, soir: Sunset, nuit: Moon, cinema: Clapperboard,
-  compte: User, reglages: Settings, chercher: Search, fermer: X, chevron: ChevronDown,
+  compte: User, reglages: Settings, synchro: RefreshCw, deconnexion: LogOut, valide: CircleCheck, horsLigne: CloudOff, chercher: Search, fermer: X, chevron: ChevronDown,
 };
 
 export function ico(nom: string, taille = 20): string {

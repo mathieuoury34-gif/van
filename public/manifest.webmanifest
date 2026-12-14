@@ -1,7 +1,7 @@
 {
-  "name": "Atelier van",
-  "short_name": "Van",
-  "description": "Modèle 3D et 2D paramétrique du van aménagé",
+  "name": "MyVan",
+  "short_name": "MyVan",
+  "description": "Mon van aménagé en 3D et 2D, au millimètre",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,8 +10,23 @@
   "theme_color": "#7A5530",
   "lang": "fr",
   "icons": [
-    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }
-  ]
+    {
+      "src": "myvan-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "myvan-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "myvan.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "./"
 }

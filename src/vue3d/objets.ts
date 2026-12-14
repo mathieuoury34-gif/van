@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { MM, versThree } from '../modele/repere';
 import { CATEGORIES, type Objet, type Vec3 } from '../modele/types';
 import { materiau, SOUPLES, TUILE } from './materiaux';
+import { modeleDetaille } from './modeles';
 
 const EP = 15; // épaisseur des panneaux de caisson (mm)
 
@@ -54,7 +55,7 @@ function facade(g: THREE.Group, p: Vec3, d: Vec3, axe: 'X' | 'Y', sens: -1 | 1, 
   if (axe === 'Y') { mats[4] = mat; mats[5] = mat; } else { mats[0] = mat; mats[1] = mat; }
   g.add(boite(p, d, mats));
   // Filet noir à 30 mm du bord, légèrement en saillie (effet rainure)
-  const f = 6, m = 30, s = 0.8;
+  const f = 6, m = 30, s = 2;
   const avant = axe === 'Y' ? (sens < 0 ? p[1] - s : p[1] + d[1]) : (sens < 0 ? p[0] - s : p[0] + d[0]);
   const larg = axe === 'Y' ? d[0] : d[1], o = axe === 'Y' ? p[0] : p[1];
   if (larg > 2 * m + 40 && d[2] > 2 * m + 40) {
@@ -155,7 +156,9 @@ export function construireObjet(o: Objet): THREE.Object3D | null {
   if (!o.pos || !o.dims || o.forme === 'groupe' || o.forme === 'virtuel') return null;
   const mat = materiau(o.materiau, couleurCategorie(o.categorie));
   let obj: THREE.Object3D;
-  switch (o.forme) {
+  const detail = modeleDetaille(o);
+  if (detail) obj = detail;
+  else switch (o.forme) {
     case 'caisson': obj = caisson(o, mat); break;
     case 'cylindre': obj = cylindreVertical(o.pos, o.dims, mat); break;
     case 'spot': {
