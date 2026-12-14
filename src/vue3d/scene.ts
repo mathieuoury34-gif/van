@@ -82,7 +82,7 @@ export class Scene3D {
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
-    this.persp = new THREE.PerspectiveCamera(50, 1, 0.02, 200);
+    this.persp = new THREE.PerspectiveCamera(50, 1, 0.04, 60);
     this.ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100);
     this.camera = this.persp;
     this.scene.background = new THREE.Color(COULEUR_FOND.jour);
@@ -192,14 +192,17 @@ export class Scene3D {
       if (!o.lumiere || !o.pos || !o.dims) continue;
       const [x, y, z] = o.pos, [L, l, H] = o.dims;
       const centre = versThree([x + L / 2, y + l / 2, z + H / 2]);
-      const couleur = new THREE.Color().setHSL(o.lumiere.K < 2200 ? 0.075 : 0.095, o.lumiere.K < 2200 ? 1 : 0.6, o.lumiere.K < 2200 ? 0.55 : 0.72);
+      // Ambre doux (≈ 2 000 K) plutôt qu'orange saturé : lumière de bougie, pas de néon
+      const ambreLum = o.lumiere.K < 2200;
+      const couleur = new THREE.Color().setHSL(ambreLum ? 0.085 : 0.095, ambreLum ? 0.7 : 0.6, ambreLum ? 0.68 : 0.72);
+      const doux = ambreLum ? 0.75 : 1;
       const groupe = o.lumiere.K < 2200 ? this.lumieresNuit : this.lumieresSoir;
       if (o.forme === 'spot') {
         // Spot encastré : demi-angle 50°, pénombre douce ; liseuses orientées vers le lit
         const liseuse = /liseuse/.test(o.id);
         const angle = liseuse ? Math.PI / 7 : THREE.MathUtils.degToRad(50);
         const cd = o.lumiere.lm / (2 * Math.PI * (1 - Math.cos(angle)));
-        const s = new THREE.SpotLight(couleur, cd * POSE, 6, angle, 0.75, 2);
+        const s = new THREE.SpotLight(couleur, cd * POSE * doux, 6, angle, 0.75, 2);
         s.position.set(...centre);
         s.position.y -= 0.01;
         s.target.position.set(centre[0] + (liseuse ? 0.15 : 0), centre[1] - 1, centre[2] - (liseuse ? 0.5 : 0));
@@ -207,7 +210,7 @@ export class Scene3D {
       } else if (o.forme === 'led-ruban') {
         // Ruban LED derrière diffuseur : source surfacique (luminance = flux / (π × aire))
         const longueur = Math.max(L, l) * MM, largeur = 0.03;
-        const r = new THREE.RectAreaLight(couleur, (o.lumiere.lm / (Math.PI * longueur * largeur)) * POSE * 0.6, longueur, largeur);
+        const r = new THREE.RectAreaLight(couleur, (o.lumiere.lm / (Math.PI * longueur * largeur)) * POSE * 0.6 * doux, longueur, largeur);
         r.position.set(...centre);
         const vers = o.id.startsWith('corniche') ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, -1, 0);
         if (L < l) r.rotation.y = Math.PI / 2;
@@ -215,7 +218,7 @@ export class Scene3D {
         if (L < l) r.rotateZ(Math.PI / 2);
         groupe.add(r);
       } else {
-        const p = new THREE.PointLight(couleur, (o.lumiere.lm / (4 * Math.PI)) * POSE, 4, 2);
+        const p = new THREE.PointLight(couleur, (o.lumiere.lm / (4 * Math.PI)) * POSE * doux, 4, 2);
         p.position.set(...centre);
         groupe.add(p);
       }
@@ -250,7 +253,7 @@ export class Scene3D {
     this.lumieresCinema.visible = a === 'cinema';
     const [led, ambre] = materiauxEmissifs();
     led.emissiveIntensity = a === 'soir' ? 2.5 : 0.15;
-    ambre.emissiveIntensity = a === 'jour' ? 0.15 : a === 'cinema' ? 1 : 2.5;
+    ambre.emissiveIntensity = a === 'jour' ? 0.15 : a === 'cinema' ? 0.6 : a === 'nuit' ? 0.9 : 1.4;
     // Le sol extérieur ne reçoit pas la lumière intérieure (pas d'ombres portées par les LED) : sol mat sombre la nuit
     const sol = this.scene.getObjectByName('route') as THREE.Mesh | undefined;
     if (sol) {
@@ -260,7 +263,8 @@ export class Scene3D {
     }
     this.scene.background = new THREE.Color(COULEUR_FOND[a]);
     this.scene.environmentIntensity = a === 'jour' ? 0.9 : 0.04;
-    this.renderer.toneMappingExposure = a === 'jour' ? 1 : 1.25;
+    this.renderer.toneMappingExposure = a === 'jour' ? 1 : a === 'nuit' ? 1.2 : 1.25;
+    this.bloom.strength = a === 'nuit' ? 0.15 : a === 'cinema' ? 0.2 : 0.3;
     this.bloomActif = a !== 'jour';
     this.rendre();
   }

@@ -1,6 +1,6 @@
 import { firebaseConfig } from './firebase-config';
 
-export interface Utilisateur { uid: string; nom: string; photo?: string }
+export interface Utilisateur { uid: string; nom: string; email?: string; photo?: string }
 
 type Ecouteur = (u: Utilisateur | null) => void;
 
@@ -31,7 +31,7 @@ export async function ecouterCompte(cb: Ecouteur) {
   if (!s) { cb(null); return; }
   const { auth, a } = await s;
   await a.getRedirectResult(auth).catch(() => null);
-  a.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, nom: u.displayName ?? u.email ?? 'Compte Google', photo: u.photoURL ?? undefined } : null));
+  a.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, nom: u.displayName ?? u.email ?? 'Compte Google', email: u.email ?? undefined, photo: u.photoURL ?? undefined } : null));
 }
 
 /** Fenêtre Google, puis redirection si la fenêtre est bloquée ; choix du compte à chaque fois. */

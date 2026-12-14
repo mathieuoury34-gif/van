@@ -4,102 +4,58 @@ import { MM } from '../modele/repere';
 import type { Projet } from '../modele/types';
 
 /**
- * Véhicule extérieur de type grand fourgon (Ducato X290 L3H2), généré à partir des cotes du porteur.
- * La silhouette est dessinée en profil (X, Z) ; la coque est une peau mince (flancs + pourtour)
- * découpée en parties pour pouvoir retirer le toit, un flanc ou l'arrière (vues en coupe).
- * Cotes extérieures estimées [E] : largeur 2 050, hauteur H2 ≈ 2 530 du sol, plancher à ≈ 560 du sol.
- * Repère three : x = X van, y = Z van, z = Y van (mètres). Y van positif = côté gauche (conducteur).
+ * Fourgon Fiat Ducato X290 L3H2 (même caisse que Jumper et Boxer), modélisé par sections transversales.
+ *
+ * Cotes constructeur [V] : longueur 5 998, largeur 2 050 (2 508 rétroviseurs), hauteur 2 524,
+ * empattement 4 035, porte-à-faux avant 948. Galbes, hauteurs de capot et de pare-brise relevés
+ * sur photos de profil [E].
+ *
+ * Méthode : à chaque abscisse X, une section (plancher, flancs avec léger rentré de caisse, coins arrondis,
+ * pavillon bombé) ; les sections successives sont reliées en une peau continue. Les passages de roue
+ * sont obtenus en relevant le bas de la section au droit des roues. Chaque facette est rangée dans une
+ * partie (toit, flanc, cabine…) pour les vues en coupe, et dans une matière (peinture, vitre, plastique).
+ * Repère three : x = X van, y = Z van, z = Y van (mètres). Z = 0 au plancher tôle, sol à −0,56.
  */
 export const LARGEUR_EXT = 2.05;
 export const SOL = -0.56;
-const R_ROUE = 0.34;
+const R_ROUE = 0.345;
 const Z_ROUE = SOL + R_ROUE;
-const BAS = SOL + 0.2;
+const R_ARCHE = 0.43;
 
 export const MAT_EXT = {
-  peinture: new THREE.MeshPhysicalMaterial({ color: '#f4f3ef', roughness: 0.3, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide }),
-  interieurCaisse: new THREE.MeshStandardMaterial({ color: '#dcdad3', roughness: 0.6, side: THREE.BackSide }),
-  plastique: new THREE.MeshStandardMaterial({ color: '#2a2c30', roughness: 0.7, side: THREE.DoubleSide }),
-  plastiqueGrain: new THREE.MeshStandardMaterial({ color: '#34373b', roughness: 0.9 }),
-  vitre: new THREE.MeshPhysicalMaterial({ color: '#16202a', roughness: 0.04, metalness: 0.2, transparent: true, opacity: 0.82, side: THREE.DoubleSide }),
-  phare: new THREE.MeshPhysicalMaterial({ color: '#e8eef2', roughness: 0.05, metalness: 0.7 }),
-  feu: new THREE.MeshStandardMaterial({ color: '#9e1d18', roughness: 0.25, emissive: '#3a0503' }),
-  clignotant: new THREE.MeshStandardMaterial({ color: '#e08a1e', roughness: 0.3 }),
-  pneu: new THREE.MeshStandardMaterial({ color: '#1a1b1d', roughness: 0.95 }),
+  peinture: new THREE.MeshPhysicalMaterial({ color: '#f4f4f1', roughness: 0.42, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.18, envMapIntensity: 0.55, side: THREE.DoubleSide }),
+  plastique: new THREE.MeshStandardMaterial({ color: '#2a2c2f', roughness: 0.7, side: THREE.DoubleSide }),
+  plastiqueGrain: new THREE.MeshStandardMaterial({ color: '#303235', roughness: 0.92, side: THREE.DoubleSide }),
+  chassis: new THREE.MeshStandardMaterial({ color: '#1c1d20', roughness: 0.9, side: THREE.DoubleSide }),
+  vitre: new THREE.MeshPhysicalMaterial({ color: '#0f161d', roughness: 0.03, metalness: 0.3, clearcoat: 1, transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
+  phare: new THREE.MeshPhysicalMaterial({ color: '#dde5ea', roughness: 0.04, metalness: 0.8, clearcoat: 1 }),
+  phareVerre: new THREE.MeshPhysicalMaterial({ color: '#eef4f8', roughness: 0, clearcoat: 1, transparent: true, opacity: 0.22, depthWrite: false }),
+  feu: new THREE.MeshPhysicalMaterial({ color: '#8e1612', roughness: 0.15, clearcoat: 1, emissive: '#2a0302' }),
+  feuBlanc: new THREE.MeshPhysicalMaterial({ color: '#e9e9e9', roughness: 0.15, clearcoat: 1 }),
+  clignotant: new THREE.MeshPhysicalMaterial({ color: '#e08a1e', roughness: 0.2, clearcoat: 1 }),
+  chrome: new THREE.MeshStandardMaterial({ color: '#c9cdd2', roughness: 0.2, metalness: 1 }),
+  pneu: new THREE.MeshStandardMaterial({ color: '#191a1c', roughness: 0.95 }),
   jante: new THREE.MeshStandardMaterial({ color: '#c3c7cc', roughness: 0.28, metalness: 0.9 }),
-  enjoliveur: new THREE.MeshStandardMaterial({ color: '#8d9399', roughness: 0.4, metalness: 0.6 }),
+  enjoliveur: new THREE.MeshStandardMaterial({ color: '#9aa0a6', roughness: 0.35, metalness: 0.6 }),
   siege: new THREE.MeshStandardMaterial({ color: '#2f3134', roughness: 0.95 }),
-  siegeTissu: new THREE.MeshStandardMaterial({ color: '#45484c', roughness: 1 }),
+  siegeTissu: new THREE.MeshStandardMaterial({ color: '#43464a', roughness: 1 }),
   planche: new THREE.MeshStandardMaterial({ color: '#2b2d30', roughness: 0.8 }),
   solCabine: new THREE.MeshStandardMaterial({ color: '#1f2023', roughness: 0.95 }),
-  chassis: new THREE.MeshStandardMaterial({ color: '#202124', roughness: 0.85 }),
+  plaque: new THREE.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.5 }),
+  plaqueBleu: new THREE.MeshStandardMaterial({ color: '#1d3f9a', roughness: 0.5 }),
 };
+type Matiere = keyof typeof MAT_EXT;
 
-/** Peau du pourtour d'un profil (X, Z) extrudée sur la largeur, avec normales lissées sauf aux angles vifs. */
-function pourtour(points: THREE.Vector2[], filtre: (a: THREE.Vector2, b: THREE.Vector2) => boolean, demi: number): THREE.BufferGeometry | null {
-  const pos: number[] = [], nor: number[] = [], idx: number[] = [];
-  const n = points.length;
-  const normaleSeg = (i: number) => {
-    const a = points[i], b = points[(i + 1) % n];
-    const t = new THREE.Vector2().subVectors(b, a).normalize();
-    return new THREE.Vector2(t.y, -t.x); // profil anti-horaire : normale extérieure à droite
-  };
-  for (let i = 0; i < n; i++) {
-    const a = points[i], b = points[(i + 1) % n];
-    if (a.distanceTo(b) < 1e-4 || !filtre(a, b)) continue;
-    const ns = normaleSeg(i);
-    const lisse = (j: number) => {
-      const nj = normaleSeg((j + n) % n);
-      return nj.dot(ns) > 0.8 ? nj.clone().add(ns).normalize() : ns;
-    };
-    const na = lisse(i - 1), nb = lisse(i + 1);
-    const base = pos.length / 3;
-    for (const [p, nn] of [[a, na], [b, nb]] as const) for (const z of [-demi, demi]) {
-      pos.push(p.x, p.y, z); nor.push(nn.x, nn.y, 0);
+/** Interpolation linéaire par morceaux, adoucie (lissage cosinus entre les points). */
+function courbe(pts: [number, number][]) {
+  return (x: number) => {
+    if (x <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      if (x <= x1) { const t = (x - x0) / (x1 - x0); return y0 + (y1 - y0) * t; }
     }
-    idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
-  }
-  if (!pos.length) return null;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setIndex(idx);
-  return g;
-}
-
-function maillage(g: THREE.BufferGeometry, mat: THREE.Material, ombre = true): THREE.Mesh {
-  const m = new THREE.Mesh(g, mat);
-  m.castShadow = ombre; m.receiveShadow = true;
-  return m;
-}
-
-/** Flanc plat (ShapeGeometry) placé en Y van = y (three z). */
-function flanc(s: THREE.Shape, y: number): THREE.Mesh {
-  const m = maillage(new THREE.ShapeGeometry(s, 24), MAT_EXT.peinture);
-  m.position.z = y;
-  return m;
-}
-
-function rect(x0: number, x1: number, z0: number, z1: number, r: number): THREE.Shape {
-  const s = new THREE.Shape();
-  s.moveTo(x0 + r, z0); s.lineTo(x1 - r, z0); s.quadraticCurveTo(x1, z0, x1, z0 + r);
-  s.lineTo(x1, z1 - r); s.quadraticCurveTo(x1, z1, x1 - r, z1); s.lineTo(x0 + r, z1);
-  s.quadraticCurveTo(x0, z1, x0, z1 - r); s.lineTo(x0, z0 + r); s.quadraticCurveTo(x0, z0, x0 + r, z0);
-  return s;
-}
-
-/** Vitre affleurante sur un flanc, avec joint noir. */
-function vitreFlanc(s: THREE.Shape, y: number, joint = 0.018): THREE.Group {
-  const g = new THREE.Group();
-  const sens = y > 0 ? 1 : -1;
-  const v = new THREE.Mesh(new THREE.ShapeGeometry(s, 8), MAT_EXT.vitre);
-  v.position.z = y + sens * 0.006;
-  const pts = s.getPoints(8);
-  const c = new THREE.Vector2(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
-  const j = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(p => p.clone().sub(c).multiplyScalar(1 + joint / 0.4).add(c))), 8), MAT_EXT.plastique);
-  j.position.z = y + sens * 0.003;
-  g.add(j, v);
-  return g;
+    return pts[pts.length - 1][1];
+  };
 }
 
 function bloc(x: [number, number], y: [number, number], z: [number, number], mat: THREE.Material, r = 0.02): THREE.Mesh {
@@ -162,164 +118,279 @@ function siege(x0: number, yc: number, zSol: number): THREE.Group {
 
 export interface PartieVehicule { id: string; nom: string; objet: THREE.Object3D }
 
+type Zone = 'bas' | 'coinBas' | 'flanc' | 'coinHaut' | 'toit';
+
 export function construireVehicule(projet: Projet): PartieVehicule[] {
   const p = projet.porteur;
-  const demi = LARGEUR_EXT / 2;
-  const xAR = (p.Lpl + 70) * MM, toit = (p.Hint + 45) * MM;
-  const xEssAV = p.essieuAV_X * MM, xEssAR = p.essieuAR_X * MM, xAvant = xEssAV - 0.948;
-  const rArc = 0.46;
-  const dyArc = BAS - Z_ROUE, dxArc = Math.sqrt(rArc * rArc - dyArc * dyArc);
+  const xAvant = p.essieuAV_X * MM - 0.948;            // face avant du pare-chocs
+  const xAR = (p.Lpl + 70) * MM;                       // face des portes arrière
+  const toit = (p.Hint + 45) * MM;                     // pavillon H2
+  const xEssAV = p.essieuAV_X * MM, xEssAR = p.essieuAR_X * MM;
+  const r = (v: number) => xAvant + v;                 // abscisse comptée depuis l'avant
 
-  // ---------- Profils (anti-horaires en X, Z) ----------
-  const caisse = new THREE.Shape();
-  caisse.moveTo(0, BAS);
-  caisse.lineTo(xEssAR - dxArc, BAS);
-  caisse.absarc(xEssAR, Z_ROUE, rArc, Math.PI - Math.atan2(dyArc, dxArc), Math.atan2(dyArc, dxArc), true);
-  caisse.lineTo(xAR - 0.03, BAS); caisse.quadraticCurveTo(xAR, BAS, xAR, BAS + 0.03);
-  caisse.lineTo(xAR, toit - 0.12); caisse.quadraticCurveTo(xAR, toit, xAR - 0.12, toit);
-  caisse.lineTo(0, toit); caisse.lineTo(0, BAS);
-
-  const cabine = new THREE.Shape();
-  cabine.moveTo(xAvant + 0.08, BAS);
-  cabine.lineTo(xEssAV - dxArc, BAS);
-  cabine.absarc(xEssAV, Z_ROUE, rArc, Math.PI - Math.atan2(dyArc, dxArc), Math.atan2(dyArc, dxArc), true);
-  cabine.lineTo(0, BAS); cabine.lineTo(0, toit);
-  cabine.lineTo(-0.72, toit); cabine.quadraticCurveTo(-0.95, toit, -1.05, toit - 0.14); // pavillon arrondi
-  cabine.lineTo(xAvant + 0.62, 1.02);                                                   // pare-brise
-  cabine.quadraticCurveTo(xAvant + 0.5, 0.95, xAvant + 0.2, 0.88);                      // capot plongeant
-  cabine.quadraticCurveTo(xAvant, 0.85, xAvant, 0.62);
-  cabine.lineTo(xAvant, BAS + 0.08); cabine.quadraticCurveTo(xAvant, BAS, xAvant + 0.08, BAS);
-
-  const ptsCaisse = caisse.getPoints(20), ptsCab = cabine.getPoints(20);
-  const parts: PartieVehicule[] = [];
-  const partie = (id: string, nom: string, ...enfants: THREE.Object3D[]) => {
-    const g = new THREE.Group();
-    g.add(...enfants.filter(Boolean));
-    g.name = id;
-    g.traverse(c => { c.userData.objetId = id; c.userData.exterieur = true; });
-    parts.push({ id, nom, objet: g });
-    return g;
+  // ---------- Silhouette : hauteur du dessus, du dessous, demi-largeur ----------
+  const zHaut = courbe([
+    [r(0), 0.36], [r(0.03), 0.45], [r(0.1), 0.53], [r(0.3), 0.58], [r(0.55), 0.63], [r(0.7), 0.67], // capot
+    [r(1.46), 1.74],                                                                                 // pare-brise
+    [r(1.58), 1.87], [r(1.72), 1.945], [r(1.9), toit], [xAR, toit],                                  // casquette du pavillon
+  ]);
+  const zBasBase = courbe([[r(0), -0.22], [r(0.08), -0.31], [r(0.3), -0.35], [r(0.6), -0.36], [xAR - 0.25, -0.36], [xAR - 0.08, -0.32], [xAR, -0.28]]);
+  const zBas = (x: number) => {
+    let z = zBasBase(x);
+    for (const xa of [xEssAV, xEssAR]) {
+      const dx = x - xa;
+      if (Math.abs(dx) < R_ARCHE) z = Math.max(z, Z_ROUE + Math.sqrt(R_ARCHE * R_ARCHE - dx * dx));
+    }
+    return z;
   };
-  const peau = (pts: THREE.Vector2[], f: (a: THREE.Vector2, b: THREE.Vector2) => boolean) => {
-    const g = pourtour(pts, f, demi);
-    return g ? maillage(g, MAT_EXT.peinture) : new THREE.Group();
+  const demiL = courbe([[r(0), 0.9], [r(0.06), 0.965], [r(0.25), 0.995], [r(0.7), 1.01], [r(1.4), 1.02], [r(2.0), 1.025], [xAR, 1.025]]);
+  const rentre = courbe([[r(0), 0.1], [r(0.7), 0.08], [r(1.5), 0.075], [r(2.2), 0.045], [xAR, 0.045]]); // rentré de caisse en haut
+  const rHaut = courbe([[r(0), 0.14], [r(0.7), 0.12], [r(1.6), 0.13], [r(2.2), 0.11], [xAR, 0.11]]);
+  const rBas = 0.09;
+
+  // Niveaux de flanc : alignés sur les vitres pour que leurs bords tombent sur des arêtes
+  const baiesG = projet.objets.filter(o => o.forme === 'ouverture' && o.pos && o.dims && o.id !== 'porte-lat');
+  const niveaux = [...new Set([-0.25, -0.12, 0.05, 0.3, 0.6, 0.85, 0.98, 1.02, 1.3, 1.5, 1.56, 1.62, 1.7, 1.8,
+    ...baiesG.flatMap(o => [o.pos![2] * MM, (o.pos![2] + o.dims![2]) * MM])].map(z => Math.round(z * 1000) / 1000))].sort((a, b) => a - b);
+
+  /** Demi-section gauche (Y > 0), du milieu du plancher au milieu du pavillon. */
+  const section = (x: number): { y: number; z: number; zone: Zone }[] => {
+    const zb = zBas(x), zh = zHaut(x), w = demiL(x), t = rentre(x), rt = Math.min(rHaut(x), (zh - zb) * 0.35);
+    const out: { y: number; z: number; zone: Zone }[] = [];
+    for (const k of [0, 0.5]) out.push({ y: (w - rBas) * k, z: zb, zone: 'bas' });
+    for (let i = 0; i <= 4; i++) { const a = -Math.PI / 2 + (i / 4) * Math.PI / 2; out.push({ y: w - rBas + Math.cos(a) * rBas, z: zb + rBas + Math.sin(a) * rBas, zone: 'coinBas' }); }
+    const z0 = zb + rBas, z1 = zh - rt;
+    const zs = [...niveaux.map(n => Math.min(Math.max(n, z0), z1)), z1];
+    for (const z of zs) {
+      const k = z1 > z0 ? (z - z0) / (z1 - z0) : 1;
+      out.push({ y: w - t * k * k, z, zone: 'flanc' });               // rentré progressif vers le haut
+    }
+    for (let i = 1; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; out.push({ y: w - t - rt + Math.cos(a) * rt, z: z1 + Math.sin(a) * rt, zone: 'coinHaut' }); }
+    for (const k of [0.66, 0.33, 0]) out.push({ y: (w - t - rt) * k, z: zh + 0.025 * (1 - k * k), zone: 'toit' }); // pavillon légèrement bombé
+    return out;
   };
-  const estToit = (a: THREE.Vector2, b: THREE.Vector2) => a.y > toit - 0.005 && b.y > toit - 0.005;
-  const estCloison = (a: THREE.Vector2, b: THREE.Vector2) => Math.abs(a.x) < 1e-4 && Math.abs(b.x) < 1e-4;
-  const estArriere = (a: THREE.Vector2, b: THREE.Vector2) => a.x > xAR - 0.13 && b.x > xAR - 0.13;
 
-  // ---------- Toit de la caisse (avec lanterneaux vus de dessus) ----------
-  const lanterneaux = projet.objets.filter(o => o.pos && o.dims && /maxxfan|lanterneau/.test(o.id)).map(o =>
-    bloc([o.pos![0] * MM - 0.04, (o.pos![0] + o.dims![0]) * MM + 0.04], [o.pos![1] * MM - 0.04, (o.pos![1] + o.dims![1]) * MM + 0.04], [toit, toit + 0.085], new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: 0.5 }), 0.035));
-  const nervures = [0.35, 0.95, 1.55, 2.15, 2.75, 3.35].map(x => bloc([x, x + 0.06], [-demi + 0.12, demi - 0.12], [toit - 0.01, toit + 0.012], MAT_EXT.peinture, 0.01));
-  partie('ext-toit', 'Toit de la caisse', peau(ptsCaisse, estToit), ...lanterneaux, ...nervures);
+  // Stations le long de X : pas de 8 cm, resserré aux roues et au pare-brise, plus les bords de vitres et de portes
+  const xs = new Set<number>();
+  for (let x = xAvant; x <= xAR + 1e-6; x += 0.08) xs.add(x);
+  for (const xa of [xEssAV, xEssAR]) for (let d = -R_ARCHE - 0.02; d <= R_ARCHE + 0.02; d += 0.03) xs.add(xa + d);
+  for (let d = 0; d <= 0.12; d += 0.02) xs.add(xAvant + d);
+  for (let d = 0; d <= 0.1; d += 0.025) xs.add(xAR - d);
+  const bordsX = [-0.22, -0.12, 0, 0.25, 1.15, 1.3, ...baiesG.flatMap(o => [o.pos![0] * MM, (o.pos![0] + o.dims![0]) * MM])];
+  bordsX.forEach(x => xs.add(x));
+  const X = [...xs].map(x => Math.round(x * 1000) / 1000).filter((x, i, a) => a.indexOf(x) === i && x >= xAvant - 1e-6 && x <= xAR + 1e-6).sort((a, b) => a - b);
 
-  // ---------- Flancs de la caisse ----------
-  const baies = (sy: number) => projet.objets
-    .filter(o => o.forme === 'ouverture' && o.pos && o.dims && o.id !== 'porte-lat' && Math.sign(o.pos[1]) === sy)
-    .map(o => vitreFlanc(rect(o.pos![0] * MM, (o.pos![0] + o.dims![0]) * MM, o.pos![2] * MM, (o.pos![2] + o.dims![2]) * MM, 0.07), sy * demi));
-  const baguette = (sy: number) => bloc([0.04, xAR - 0.1], sy > 0 ? [demi - 0.004, demi + 0.012] : [-demi - 0.012, -demi + 0.004], [-0.1, 0.02], MAT_EXT.plastiqueGrain, 0.008);
-  const elargisseur = (x: number, sy: number) => {
-    const a = new THREE.Mesh(new THREE.TorusGeometry(rArc + 0.02, 0.03, 10, 40, Math.PI * 0.78), MAT_EXT.plastiqueGrain);
-    a.position.set(x, Z_ROUE, sy * (demi + 0.006)); a.rotation.z = Math.PI * 0.11; a.scale.z = 0.6;
-    return a;
+  // Grille de points : anneau complet (gauche puis droite en miroir)
+  const anneaux = X.map(x => {
+    const g = section(x);
+    const d = g.slice(0, -1).reverse().map(q => ({ ...q, y: -q.y }));
+    return [...g, ...d].map(q => ({ ...q, x }));
+  });
+  const M = anneaux[0].length, moitie = (M - 1) / 2; // indice du milieu du pavillon
+  const P = (i: number, j: number) => new THREE.Vector3(anneaux[i][j].x, anneaux[i][j].z, anneaux[i][j].y);
+
+  // Normales lissées par différences centrées
+  const normales = anneaux.map((_, i) => anneaux[i].map((__, j) => {
+    const a = P(Math.min(i + 1, X.length - 1), j).sub(P(Math.max(i - 1, 0), j));
+    const b = P(i, Math.min(j + 1, M - 1)).sub(P(i, Math.max(j - 1, 0)));
+    const n = new THREE.Vector3().crossVectors(b, a);
+    if (n.lengthSq() < 1e-12) return new THREE.Vector3(0, j < moitie / 2 || j > M - moitie / 2 ? -1 : 1, 0);
+    return n.normalize();
+  }));
+
+  // Normales vers l'extérieur : le pavillon doit regarder vers le haut
+  const iMil = Math.floor(X.length / 2), jToit = moitie - 1;
+  const vers = normales[iMil][jToit].y < 0 ? -1 : 1;
+  if (vers < 0) normales.forEach(l => l.forEach(n => n.negate()));
+  // Sens des triangles accordé aux normales (sinon l'éclairage double face inverse la peinture)
+  const t0 = P(iMil, jToit), t1 = P(iMil + 1, jToit), t2 = P(iMil + 1, jToit + 1);
+  const direct = new THREE.Vector3().crossVectors(t1.clone().sub(t0), t2.clone().sub(t0)).dot(normales[iMil][jToit]) > 0;
+
+  // ---------- Classement des facettes : partie (vues en coupe) et matière ----------
+  const vitreCabine = (x: number, z: number) => x < -0.22 && z > 0.98 && z < 1.62 && z < zHaut(x) - rHaut(x) - 0.07 && x > r(0.9);
+  const vitreBaie = (x: number, z: number, cote: number) => baiesG.some(o => Math.sign(o.pos![1]) === cote && x > o.pos![0] * MM && x < (o.pos![0] + o.dims![0]) * MM && z > o.pos![2] * MM && z < (o.pos![2] + o.dims![2]) * MM);
+  const vitreCoulissante = (x: number, z: number, cote: number) => cote < 0 && x > 0.25 && x < 1.15 && z > 1.02 && z < 1.5;
+  const classer = (xm: number, zm: number, zone: Zone, cote: number): [string, Matiere] => {
+    let partie: string;
+    if (xm < 0) partie = (zone === 'toit' || zone === 'coinHaut') && zm > toit - 0.15 && xm > -0.7 ? 'ext-toit-cabine' : 'ext-cabine';
+    else if (zone === 'toit' || zone === 'coinHaut') partie = 'ext-toit';
+    else if (zone === 'bas') partie = 'ext-bas';
+    else partie = cote > 0 ? 'ext-flanc-gauche' : 'ext-flanc-droit';
+    let m: Matiere = 'peinture';
+    if (zone === 'bas') m = 'chassis';
+    else if ((zone === 'toit' || zone === 'coinHaut') && xm > r(0.72) && xm < r(1.44)) m = 'vitre';                  // pare-brise
+    else if (zone === 'flanc' && (vitreCabine(xm, zm) || vitreBaie(xm, zm, cote) || vitreCoulissante(xm, zm, cote))) m = 'vitre';
+    else if ((zone === 'flanc' || zone === 'coinBas') && zm < 0.04 && xm < r(0.42)) m = 'plastiqueGrain';             // pare-chocs avant enveloppant
+    else if (xm < r(0.1) && zm < 0.47 && Math.abs(cote) > 0 && zone !== 'toit') m = 'plastique';                       // calandre noire entre les phares
+    else if ((zone === 'flanc' || zone === 'coinBas') && zm < -0.08 && xm > xAR - 0.2) m = 'plastiqueGrain';          // pare-chocs arrière
+    else if (zone === 'coinBas' || (zone === 'flanc' && zm < -0.14)) m = 'plastiqueGrain';                             // bas de caisse protégé
+    return [partie, m];
   };
-  partie('ext-flanc-gauche', 'Flanc gauche (côté conducteur)', flanc(caisse, demi), ...baies(1), baguette(1), elargisseur(xEssAR, 1));
-  // Côté droit : porte coulissante vitrée (contour, rail, poignée)
-  const pl = projet.objets.find(o => o.id === 'porte-lat');
-  const xp0 = (pl?.pos?.[0] ?? 0) * MM + 0.03, xp1 = ((pl?.pos?.[0] ?? 0) + (pl?.dims?.[0] ?? 1250)) * MM + 0.03;
-  const porteCoul = new THREE.Group();
-  for (const x of [xp0, xp1]) porteCoul.add(bloc([x - 0.004, x + 0.004], [-demi - 0.006, -demi + 0.002], [BAS + 0.04, toit - 0.16], MAT_EXT.plastique, 0.002));
-  porteCoul.add(bloc([xp0, xp1 + 0.6], [-demi - 0.02, -demi + 0.002], [1.55, 1.58], MAT_EXT.plastique, 0.006)); // rail haut
-  porteCoul.add(bloc([xp0 + 0.05, xp0 + 0.2], [-demi - 0.02, -demi], [0.9, 0.95], MAT_EXT.plastique, 0.01));    // poignée
-  porteCoul.add(vitreFlanc(rect(xp0 + 0.12, xp1 - 0.12, 0.98, 1.5, 0.06), -demi));
-  partie('ext-flanc-droit', 'Flanc droit et porte coulissante', flanc(caisse, -demi), porteCoul, ...baies(-1), baguette(-1), elargisseur(xEssAR, -1));
 
-  // ---------- Bas de caisse (dessous, passages de roue) ----------
-  partie('ext-bas', 'Bas de caisse et passages de roue', peau(ptsCaisse, (a, b) => !estToit(a, b) && !estArriere(a, b) && !estCloison(a, b)));
-
-  // ---------- Arrière : portes battantes, feux, pare-chocs ----------
-  const arr = new THREE.Group();
-  arr.add(peau(ptsCaisse, (a, b) => estArriere(a, b) && !estToit(a, b)));
-  const xr = xAR + 0.004;
-  arr.add(bloc([xr - 0.002, xr + 0.006], [-0.004, 0.004], [BAS + 0.05, toit - 0.12], MAT_EXT.plastique, 0.002)); // joint central
-  for (const sy of [-1, 1]) {
-    const v = new THREE.Mesh(new THREE.ShapeGeometry(rect(sy > 0 ? 0.07 : -0.8, sy > 0 ? 0.8 : -0.07, 1.06, 1.6, 0.05), 8), MAT_EXT.vitre);
-    v.rotation.y = Math.PI / 2; v.position.x = xr + 0.004;
-    arr.add(v);
-    arr.add(bloc([xAR - 0.06, xAR + 0.03], sy > 0 ? [demi - 0.11, demi + 0.005] : [-demi - 0.005, -demi + 0.11], [-0.05, 0.85], MAT_EXT.feu, 0.02));
-    arr.add(bloc([xr, xr + 0.03], [sy * 0.1 - 0.06, sy * 0.1 + 0.06], [0.42, 0.46], MAT_EXT.plastique, 0.01)); // poignées
+  const seaux = new Map<string, { pos: number[]; nor: number[] }>();
+  for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < M - 1; j++) {
+    const a = anneaux[i][j], b = anneaux[i][j + 1];
+    const xm = (X[i] + X[i + 1]) / 2, zm = (a.z + b.z) / 2;
+    const cote = j < moitie ? 1 : -1;
+    const zone = (j < moitie ? b : a).zone;
+    const [partie, mat] = classer(xm, zm, zone, cote);
+    const cle = `${partie}|${mat}`;
+    if (!seaux.has(cle)) seaux.set(cle, { pos: [], nor: [] });
+    const s = seaux.get(cle)!;
+    const ordre = direct ? [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]] : [[i, j], [i + 1, j + 1], [i + 1, j], [i, j], [i, j + 1], [i + 1, j + 1]];
+    for (const [ii, jj] of ordre) {
+      const v = P(ii, jj), n = normales[ii][jj];
+      s.pos.push(v.x, v.y, v.z); s.nor.push(n.x, n.y, n.z);
+    }
   }
-  arr.add(bloc([xAR - 0.12, xAR + 0.09], [-demi + 0.01, demi - 0.01], [BAS - 0.04, -0.12], MAT_EXT.plastiqueGrain, 0.04)); // pare-chocs
-  arr.add(bloc([xAR - 0.02, xAR + 0.14], [-0.35, 0.35], [BAS - 0.02, BAS + 0.02], MAT_EXT.plastique, 0.01)); // marchepied
-  partie('ext-arriere', 'Portes arrière', arr);
 
-  // ---------- Cabine ----------
-  const cab = new THREE.Group();
-  cab.add(peau(ptsCab, (a, b) => !estCloison(a, b) && !(a.y > toit - 0.005 && b.y > toit - 0.005)));
-  const cabSansPorte = (sy: number) => {
-    const g = new THREE.Group();
-    g.add(flanc(cabine, sy * demi));
-    // Vitre de portière
-    const f = new THREE.Shape();
-    f.moveTo(-1.55, 1.08); f.lineTo(-1.0, toit - 0.24); f.lineTo(-0.2, toit - 0.24); f.lineTo(-0.2, 1.08); f.lineTo(-1.55, 1.08);
-    g.add(vitreFlanc(f, sy * demi));
-    // Joints de portière, poignée, rétroviseur, clignotant
-    g.add(bloc([-0.14, -0.13], sy > 0 ? [demi - 0.002, demi + 0.007] : [-demi - 0.007, -demi + 0.002], [BAS + 0.05, toit - 0.14], MAT_EXT.plastique, 0.002));
-    g.add(bloc([-0.42, -0.26], sy > 0 ? [demi, demi + 0.02] : [-demi - 0.02, -demi], [0.92, 0.97], MAT_EXT.plastique, 0.008));
-    const yr = sy > 0 ? [demi + 0.02, demi + 0.25] as [number, number] : [-demi - 0.25, -demi - 0.02] as [number, number];
-    g.add(bloc([-1.12, -0.98], yr, [1.15, 1.55], MAT_EXT.plastique, 0.035));
-    g.add(bloc([-1.08, -1.05], sy > 0 ? [demi, demi + 0.04] : [-demi - 0.04, -demi], [1.2, 1.3], MAT_EXT.plastique, 0.01));
-    g.add(elargisseur(xEssAV, sy));
-    g.add(bloc([xEssAV + 0.55, xEssAV + 0.62], sy > 0 ? [demi - 0.004, demi + 0.008] : [-demi - 0.008, -demi + 0.004], [0.3, 0.34], MAT_EXT.clignotant, 0.008));
-    g.add(bloc([-1.5, -0.2], sy > 0 ? [demi - 0.004, demi + 0.012] : [-demi - 0.012, -demi + 0.004], [-0.1, 0.02], MAT_EXT.plastiqueGrain, 0.008));
-    return g;
-  };
-  cab.add(cabSansPorte(1), cabSansPorte(-1));
-  // Pare-brise (sur le segment incliné du profil)
-  const pb0 = new THREE.Vector2(xAvant + 0.64, 1.05), pb1 = new THREE.Vector2(-1.07, toit - 0.17);
-  const nPb = new THREE.Vector2(-(pb1.y - pb0.y), pb1.x - pb0.x).normalize().multiplyScalar(-0.006);
-  const pbGeo = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(pb0.x + nPb.x, pb0.y + nPb.y, -demi + 0.07), new THREE.Vector3(pb0.x + nPb.x, pb0.y + nPb.y, demi - 0.07),
-    new THREE.Vector3(pb1.x + nPb.x, pb1.y + nPb.y, demi - 0.1), new THREE.Vector3(pb1.x + nPb.x, pb1.y + nPb.y, -demi + 0.1)]);
-  pbGeo.setIndex([0, 1, 2, 0, 2, 3]); pbGeo.computeVertexNormals();
-  cab.add(new THREE.Mesh(pbGeo, MAT_EXT.vitre));
-  // Face avant : calandre, phares, pare-chocs, plaque
-  cab.add(bloc([xAvant - 0.07, xAvant + 0.22], [-demi + 0.02, demi - 0.02], [BAS - 0.05, 0.25], MAT_EXT.plastiqueGrain, 0.07));
-  cab.add(bloc([xAvant - 0.02, xAvant + 0.06], [-0.55, 0.55], [0.28, 0.6], MAT_EXT.plastique, 0.04));
-  const lame = new THREE.MeshStandardMaterial({ color: '#4a4e53', roughness: 0.4, metalness: 0.5 });
-  for (let i = 0; i < 4; i++) cab.add(bloc([xAvant - 0.03, xAvant - 0.015], [-0.5, 0.5], [0.32 + i * 0.075, 0.34 + i * 0.075], lame, 0.006));
-  for (const sy of [-1, 1]) {
-    cab.add(bloc([xAvant - 0.015, xAvant + 0.2], sy > 0 ? [0.58, demi - 0.05] : [-demi + 0.05, -0.58], [0.6, 0.8], MAT_EXT.phare, 0.045));
-    cab.add(bloc([xAvant - 0.025, xAvant + 0.05], sy > 0 ? [0.62, 0.8] : [-0.8, -0.62], [0.12, 0.18], MAT_EXT.phare, 0.02)); // antibrouillards
+  const groupes = new Map<string, THREE.Group>();
+  const groupe = (id: string) => { if (!groupes.has(id)) groupes.set(id, new THREE.Group()); return groupes.get(id)!; };
+  for (const [cle, s] of seaux) {
+    const [partie, mat] = cle.split('|') as [string, Matiere];
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(s.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(s.nor, 3));
+    const m = new THREE.Mesh(g, MAT_EXT[mat]);
+    m.castShadow = mat !== 'vitre'; m.receiveShadow = true;
+    groupe(partie).add(m);
   }
-  cab.add(bloc([xAvant - 0.085, xAvant - 0.07], [-0.26, 0.26], [0.02, 0.13], new THREE.MeshStandardMaterial({ color: '#f2f2f2', roughness: 0.5 }), 0.004));
-  // Essuie-glaces
-  for (const y of [-0.3, 0.35]) cab.add(bloc([xAvant + 0.66, xAvant + 0.7], [y - 0.35, y + 0.35], [1.06, 1.08], MAT_EXT.plastique, 0.006));
-  partie('ext-cabine', 'Cabine (carrosserie)', cab);
-  partie('ext-toit-cabine', 'Pavillon de la cabine', peau(ptsCab, (a, b) => a.y > toit - 0.005 && b.y > toit - 0.005 && a.x < 0 && b.x < 0));
 
-  // ---------- Intérieur de cabine : sièges pivotés, planche de bord, volant ----------
+  // ---------- Faces avant et arrière (fermeture des sections) ----------
+  const face = (i: number, mat: Matiere, sens: 1 | -1) => {
+    const pts = anneaux[i].map(q => new THREE.Vector2(q.y, q.z));
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts)), MAT_EXT[mat]);
+    m.rotation.y = sens > 0 ? -Math.PI / 2 : Math.PI / 2;
+    if (sens < 0) m.scale.x = -1;
+    m.position.x = X[i];
+    m.castShadow = true;
+    return m;
+  };
+  groupe('ext-cabine').add(face(0, 'plastiqueGrain', -1));
+  groupe('ext-arriere').add(face(X.length - 1, 'peinture', 1));
+
+  // ---------- Face avant : calandre, phares, pare-chocs, antibrouillards, plaque ----------
+  const av = groupe('ext-cabine');
+  const lame = new THREE.MeshStandardMaterial({ color: '#45484c', roughness: 0.45, metalness: 0.5 });
+  av.add(bloc([xAvant - 0.02, xAvant + 0.04], [-0.55, 0.55], [0.08, 0.45], MAT_EXT.plastique, 0.04));                    // calandre
+  for (let k = 0; k < 5; k++) av.add(bloc([xAvant - 0.028, xAvant - 0.012], [-0.5, 0.5], [0.13 + k * 0.06, 0.145 + k * 0.06], lame, 0.005));
+  av.add(bloc([xAvant - 0.03, xAvant + 0.02], [-0.42, 0.42], [-0.2, -0.06], MAT_EXT.plastique, 0.03));                  // prise d'air basse
+  av.add(bloc([xAvant - 0.036, xAvant - 0.026], [-0.26, 0.26], [-0.04, 0.07], MAT_EXT.plaque, 0.006));                   // plaque
+  for (const sy of [-1, 1]) {
+    av.add(bloc([xAvant - 0.034, xAvant - 0.027], sy > 0 ? [0.2, 0.26] : [-0.26, -0.2], [-0.04, 0.07], MAT_EXT.plaqueBleu, 0.004));
+    // Phare : grand bloc en angle, à hauteur du capot, qui épouse le coin avant (signature du X290)
+    const ph = new THREE.Group();
+    ph.add(bloc([-0.05, 0.18], [-0.17, 0.17], [-0.1, 0.1], new THREE.MeshStandardMaterial({ color: '#1e2124', roughness: 0.4, metalness: 0.5 }), 0.06)); // boîtier, côté carrosserie
+    ph.add(bloc([-0.17, 0.17], [-0.16, 0.16], [-0.09, 0.09], MAT_EXT.phare, 0.06));
+    ph.add(bloc([-0.12, -0.02], [-0.06, 0.06], [-0.04, 0.04], MAT_EXT.chrome, 0.035));
+    ph.add(bloc([0.02, 0.12], [-0.06, 0.06], [-0.04, 0.04], MAT_EXT.chrome, 0.035));
+    const verre = bloc([-0.185, 0.185], [-0.175, 0.175], [-0.105, 0.105], MAT_EXT.phareVerre, 0.07);
+    verre.castShadow = false;
+    ph.add(verre);
+    ph.position.set(xAvant + 0.05, 0.42, sy * 0.74);
+    ph.rotation.set(0, sy * 0.45, -0.12);
+    av.add(ph);
+    av.add(bloc([xAvant - 0.02, xAvant + 0.03], sy > 0 ? [0.62, 0.78] : [-0.78, -0.62], [-0.16, -0.08], MAT_EXT.phare, 0.03)); // antibrouillards
+    // Clignotant latéral, rétroviseur sur bras
+    av.add(bloc([r(0.62), r(0.7)], sy > 0 ? [demiL(r(0.66)) - 0.01, demiL(r(0.66)) + 0.008] : [-demiL(r(0.66)) - 0.008, -demiL(r(0.66)) + 0.01], [0.22, 0.26], MAT_EXT.clignotant, 0.008));
+    const ym = sy * (demiL(-1.1) + 0.02);
+    av.add(bloc([-1.12, -1.04], sy > 0 ? [ym - 0.02, ym + 0.12] : [ym - 0.12, ym + 0.02], [1.05, 1.1], MAT_EXT.plastique, 0.015));
+    av.add(bloc([-1.16, -1.0], sy > 0 ? [ym + 0.08, ym + 0.27] : [ym - 0.27, ym - 0.08], [0.98, 1.45], MAT_EXT.plastique, 0.04));
+    av.add(bloc([-1.165, -1.15], sy > 0 ? [ym + 0.1, ym + 0.25] : [ym - 0.25, ym - 0.1], [1.0, 1.43], MAT_EXT.vitre, 0.02));
+  }
+  // Essuie-glaces au pied du pare-brise
+  for (const y of [-0.28, 0.38]) av.add(bloc([r(0.74), r(0.77)], [y - 0.36, y + 0.36], [zHaut(r(0.75)) + 0.02, zHaut(r(0.75)) + 0.035], MAT_EXT.plastique, 0.006));
+
+  // ---------- Joints de portes, poignées, rail de porte coulissante, baguettes ----------
+  const surFlanc = (x: number, z: number) => {
+    const zb = zBas(x) + rBas, zh = zHaut(x) - rHaut(x), k = Math.min(1, Math.max(0, (z - zb) / (zh - zb)));
+    return demiL(x) - rentre(x) * k * k;
+  };
+  const joint = (x: number, z0: number, z1: number, sy: number, partie: string) => {
+    const y = surFlanc(x, (z0 + z1) / 2);
+    groupe(partie).add(bloc([x - 0.003, x + 0.003], sy > 0 ? [y - 0.004, y + 0.003] : [-y - 0.003, -y + 0.004], [z0, z1], MAT_EXT.plastique, 0.001));
+  };
+  for (const sy of [-1, 1]) {
+    joint(-0.13, -0.24, 1.72, sy, 'ext-cabine');                 // arrière de portière
+    joint(r(0.98), -0.12, 0.93, sy, 'ext-cabine');               // avant de portière
+    const y = surFlanc(-0.4, 0.88);
+    groupe('ext-cabine').add(bloc([-0.42, -0.28], sy > 0 ? [y - 0.005, y + 0.02] : [-y - 0.02, -y + 0.005], [0.86, 0.9], MAT_EXT.plastique, 0.008));
+  }
+  for (const x of [0.04, 1.3]) joint(x, -0.24, 1.72, -1, 'ext-flanc-droit');
+  {
+    const y = surFlanc(1.6, 1.62);
+    groupe('ext-flanc-droit').add(bloc([1.3, 3.2], [-y - 0.018, -y + 0.004], [1.6, 1.625], MAT_EXT.plastique, 0.006)); // rail
+    const yp = surFlanc(0.15, 0.9);
+    groupe('ext-flanc-droit').add(bloc([0.1, 0.24], [-yp - 0.02, -yp + 0.005], [0.86, 0.9], MAT_EXT.plastique, 0.008));
+  }
+
+  // ---------- Arrière : vitres, joint central, feux verticaux, pare-chocs, 3e feu stop ----------
+  const ar = groupe('ext-arriere');
+  const xr = xAR + 0.003;
+  ar.add(bloc([xr - 0.003, xr + 0.004], [-0.004, 0.004], [-0.22, toit - 0.1], MAT_EXT.plastique, 0.001));
+  for (const sy of [-1, 1]) {
+    ar.add(bloc([xr - 0.002, xr + 0.006], sy > 0 ? [0.08, 0.74] : [-0.74, -0.08], [1.08, 1.6], MAT_EXT.vitre, 0.04));
+    const yf = demiL(xAR) - 0.06;
+    ar.add(bloc([xAR - 0.04, xAR + 0.025], sy > 0 ? [yf - 0.06, yf + 0.04] : [-yf - 0.04, -yf + 0.06], [0.05, 0.62], MAT_EXT.feu, 0.02));
+    ar.add(bloc([xAR - 0.04, xAR + 0.027], sy > 0 ? [yf - 0.06, yf + 0.04] : [-yf - 0.04, -yf + 0.06], [0.3, 0.4], MAT_EXT.feuBlanc, 0.015));
+    ar.add(bloc([xr, xr + 0.03], [sy * 0.12 - 0.07, sy * 0.12 + 0.07], [0.45, 0.49], MAT_EXT.plastique, 0.01));
+  }
+  ar.add(bloc([xAR - 0.15, xAR + 0.07], [-demiL(xAR) + 0.02, demiL(xAR) - 0.02], [-0.4, -0.16], MAT_EXT.plastiqueGrain, 0.04));
+  ar.add(bloc([xAR - 0.03, xAR + 0.12], [-0.4, 0.4], [-0.38, -0.34], MAT_EXT.plastique, 0.01));
+  ar.add(bloc([xr - 0.01, xr + 0.02], [-0.1, 0.1], [toit - 0.06, toit - 0.03], MAT_EXT.feu, 0.01));
+  ar.add(bloc([xr - 0.002, xr + 0.006], [-0.26, 0.26], [-0.12, -0.01], MAT_EXT.plaque, 0.006));
+
+  // ---------- Pavillon : nervures transversales et lanterneaux ----------
+  const toitG = groupe('ext-toit');
+  for (let x = 0.3; x < xAR - 0.2; x += 0.55) toitG.add(bloc([x, x + 0.07], [-0.78, 0.78], [toit + 0.005, toit + 0.03], MAT_EXT.peinture, 0.02));
+  for (const o of projet.objets.filter(o => o.pos && o.dims && /maxxfan|lanterneau/.test(o.id))) {
+    const [x, y] = [o.pos![0] * MM, o.pos![1] * MM], [L, l] = [o.dims![0] * MM, o.dims![1] * MM];
+    toitG.add(bloc([x - 0.04, x + L + 0.04], [y - 0.04, y + l + 0.04], [toit, toit + 0.05], new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: 0.5 }), 0.03));
+    const capot = bloc([x, x + L], [y, y + l], [toit + 0.05, toit + 0.11], new THREE.MeshPhysicalMaterial({ color: '#d9dcdf', roughness: 0.2, transparent: true, opacity: 0.85 }), 0.04);
+    capot.rotation.z = /maxxfan/.test(o.id) ? 0 : 0.04;
+    toitG.add(capot);
+  }
+
+  // Doublures noires des passages de roue (on ne voit pas l'intérieur par en dessous)
+  for (const xa of [xEssAV, xEssAR]) for (const sy of [-1, 1]) {
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(R_ARCHE - 0.01, R_ARCHE - 0.01, 0.3, 32, 1, true, Math.PI / 2, Math.PI), MAT_EXT.chassis);
+    d.position.set(xa, Z_ROUE, sy * (demiL(xa) - 0.16));
+    d.rotation.set(Math.PI / 2, 0, 0);
+    groupe(xa < 0 ? 'ext-cabine' : 'ext-bas').add(d);
+  }
+
+  // ---------- Intérieur de cabine ----------
   const interieur = new THREE.Group();
-  interieur.add(bloc([xAvant + 0.9, 0], [-demi + 0.05, demi - 0.05], [-0.03, 0], MAT_EXT.solCabine, 0.005));
+  interieur.add(bloc([r(1.0), 0], [-0.95, 0.95], [-0.03, 0], MAT_EXT.solCabine, 0.005));
   interieur.add(siege(-0.72, 0.5, 0), siege(-0.72, -0.5, 0));
-  interieur.add(bloc([xAvant + 0.62, xAvant + 1.15], [-demi + 0.06, demi - 0.06], [0.6, 1.0], MAT_EXT.planche, 0.08));
-  interieur.add(bloc([xAvant + 0.9, xAvant + 1.25], [-0.15, 0.15], [0.05, 0.6], MAT_EXT.planche, 0.05)); // console
+  interieur.add(bloc([r(1.02), r(1.38)], [-0.9, 0.9], [0.55, 0.93], MAT_EXT.planche, 0.08));
+  interieur.add(bloc([r(1.0), r(1.3)], [-0.14, 0.14], [0.05, 0.6], MAT_EXT.planche, 0.05));
   const volant = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.018, 10, 36), MAT_EXT.plastique);
-  volant.position.set(xAvant + 1.28, 1.0, 0.5); volant.rotation.y = Math.PI / 2; volant.rotation.x = 0.35;
+  volant.position.set(r(1.3), 0.95, 0.5); volant.rotation.set(0, Math.PI / 2, 0.45);
   interieur.add(volant);
-  partie('cabine-sieges', 'Cabine : sièges pivotés et planche de bord', interieur);
 
   // ---------- Roues et châssis ----------
   const roues = new THREE.Group();
-  for (const x of [xEssAV, xEssAR]) for (const sy of [-1, 1]) {
-    const r = roue();
-    r.position.set(x, Z_ROUE, sy * (demi - 0.135));
-    roues.add(r);
+  for (const [x, voie] of [[xEssAV, 1.81], [xEssAR, 1.79]]) for (const sy of [-1, 1]) {
+    const rr = roue();
+    rr.position.set(x, Z_ROUE, sy * (voie / 2));
+    roues.add(rr);
   }
-  roues.add(bloc([xEssAV - 0.3, xAR - 0.2], [-0.55, 0.55], [BAS - 0.02, BAS + 0.02], MAT_EXT.chassis, 0.01));
-  partie('ext-roues', 'Roues 215/70 R15 et châssis', roues);
+  roues.add(bloc([xEssAV, xAR - 0.3], [-0.45, 0.45], [-0.4, -0.34], MAT_EXT.chassis, 0.01));
 
+  const noms: Record<string, string> = {
+    'ext-toit': 'Toit de la caisse', 'ext-flanc-gauche': 'Flanc gauche (côté conducteur)', 'ext-flanc-droit': 'Flanc droit et porte coulissante',
+    'ext-bas': 'Dessous de caisse', 'ext-arriere': 'Portes arrière', 'ext-cabine': 'Cabine (carrosserie)', 'ext-toit-cabine': 'Casquette de la cabine',
+  };
+  const parts: PartieVehicule[] = [];
+  const partie = (id: string, nom: string, o: THREE.Object3D) => {
+    o.name = id;
+    o.traverse(c => { c.userData.objetId = id; c.userData.exterieur = true; });
+    parts.push({ id, nom, objet: o });
+  };
+  for (const [id, g] of groupes) partie(id, noms[id] ?? id, g);
+  partie('cabine-sieges', 'Cabine : sièges pivotés et planche de bord', interieur);
+  partie('ext-roues', 'Roues 215/70 R15 et châssis', roues);
   return parts;
 }
 

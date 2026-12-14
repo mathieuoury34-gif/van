@@ -118,7 +118,7 @@ const DEFS: Record<string, () => THREE.Material> = {
   'vitre': () => new THREE.MeshPhysicalMaterial({ color: '#9cc3dc', roughness: 0.03, metalness: 0, transparent: true, opacity: 0.25, depthWrite: false }),
   'toile': () => std({ color: '#f7f7f5', roughness: 0.9, side: THREE.DoubleSide }),
   'led': () => std({ color: '#fff4dc', emissive: '#ffd9a0', emissiveIntensity: 0.15 }),
-  'led-ambre': () => std({ color: '#ffb347', emissive: '#ff8c1a', emissiveIntensity: 0.15 }),
+  'led-ambre': () => std({ color: '#ffd29a', emissive: '#f0a24e', emissiveIntensity: 0.15 }),
   'noir': () => std({ color: '#222326', roughness: 0.55 }),
   'chant-noir': () => std({ color: '#1c1c1e', roughness: 0.6 }),
   'gris': () => std({ color: '#7d848c', roughness: 0.6 }),

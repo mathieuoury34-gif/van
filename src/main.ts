@@ -2,7 +2,7 @@ import './style.css';
 import projetJson from '../projets/van-mathieu.json';
 import { authDisponible, ecouterCompte, seConnecter, seDeconnecter, type Utilisateur } from './auth';
 import type { Projet } from './modele/types';
-import { lireLocal, sauver, synchroniser } from './sync';
+import { lireLocal, sauver, statutSynchro, surStatutSynchro, synchroniser } from './sync';
 import { rendreArbre } from './ui/arbre';
 import { $, esc } from './ui/html';
 import { ico, poserIcones } from './ui/icones';
@@ -108,10 +108,7 @@ function majFeuille() {
     c.innerHTML = htmlElement(projet, scene.parties, id, id ? etat.notes[id] ?? '' : '');
   } else if (feuille === 'compte') {
     titre.textContent = 'Compte et réglages';
-    c.innerHTML = `<div class="pile">
-      <div class="carte"><h3>${utilisateur ? esc(utilisateur.nom) : 'Sans compte'}</h3>
-        <p class="secondaire-txt" style="margin-bottom:12px">${utilisateur ? 'Tes notes et réglages sont synchronisés sur tous tes appareils.' : 'Tes notes restent sur cet appareil. Connecte-toi pour les retrouver partout.'}</p>
-        <button id="b-connexion" class="pilule ${utilisateur ? 'secondaire' : 'primaire'}">${utilisateur ? 'Se déconnecter' : 'Se connecter avec Google'}</button></div>
+    c.innerHTML = `<div class="pile">${carteCompte()}
       <div class="carte"><h3>Thème</h3><div class="puces" id="choix-theme" style="margin-top:8px">
         ${(['auto', 'clair', 'sombre'] as Theme[]).map(t => `<button data-theme="${t}" class="${t === theme ? 'on' : ''}">${{ auto: 'Auto', clair: 'Clair', sombre: 'Sombre' }[t]}</button>`).join('')}
       </div></div>
@@ -119,6 +116,31 @@ function majFeuille() {
   }
   poserIcones(c);
 }
+/** Carte du compte : avatar, nom, e-mail, état de la synchronisation entre appareils. */
+function carteCompte(): string {
+  if (!utilisateur) return `<div class="carte compte">
+      <div class="compte-tete"><span class="avatar vide">${ico('compte', 26)}</span><div><b>Sans compte</b><p class="secondaire-txt">Tes notes restent sur cet appareil.</p></div></div>
+      <button id="b-connexion" class="pilule primaire">Se connecter avec Google</button></div>`;
+  const u = utilisateur;
+  const avatar = u.photo
+    ? `<img class="avatar" src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer" />`
+    : `<span class="avatar">${esc(u.nom.trim().charAt(0).toUpperCase() || '?')}</span>`;
+  const le = statutSynchro.le ? new Date(statutSynchro.le) : null;
+  const quand = le ? `${le.toLocaleDateString('fr-FR')} à ${le.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : '';
+  const etatSync = statutSynchro.erreur
+    ? `<p class="synchro attention">${ico('horsLigne', 20)}<span>Synchronisation impossible pour l'instant : tes changements sont gardés sur cet appareil et partiront dès le retour du réseau.</span></p>`
+    : le ? `<p class="synchro ok">${ico('valide', 20)}<span>Synchronisé le ${quand} · tous tes appareils partagent les mêmes données</span></p>`
+      : `<p class="synchro">${ico('synchro', 20)}<span>Synchronisation en cours…</span></p>`;
+  return `<div class="carte compte">
+      <div class="compte-tete">${avatar}<div><b>${esc(u.nom)}</b>${u.email ? `<p class="secondaire-txt">${esc(u.email)}</p>` : ''}</div></div>
+      ${etatSync}
+      <div class="compte-actions">
+        <button id="b-synchro" class="pilule secondaire">${ico('synchro', 18)}Synchroniser maintenant</button>
+        <button id="b-connexion" class="lien">${ico('deconnexion', 18)}Se déconnecter</button>
+      </div></div>`;
+}
+surStatutSynchro(() => { if (feuille === 'compte') majFeuille(); });
+
 $('#feuille-fermer').addEventListener('click', () => { fermerFeuille(); if (scene.selectionId) scene.selectionner(null); });
 $('#feuille .poignee').addEventListener('click', () => $('#feuille').classList.toggle('grande'));
 $('#feuille-onglets').addEventListener('click', e => {
@@ -154,6 +176,14 @@ $('#feuille-contenu').addEventListener('click', async e => {
     theme = th;
     try { localStorage.setItem('van-theme', th); } catch { /* rien */ }
     appliquerTheme();
+    majFeuille();
+    return;
+  }
+  if (t.closest('#b-synchro')) {
+    const b = t.closest<HTMLButtonElement>('#b-synchro')!;
+    b.disabled = true;
+    etat = await synchroniser(utilisateur, etat).catch(() => etat);
+    appliquerVisibilite();
     majFeuille();
     return;
   }

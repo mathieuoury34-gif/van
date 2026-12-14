@@ -230,3 +230,17 @@ details.carte > .corps { padding: 0 16px 14px; display: grid; gap: 8px; }
   --cat-cuisine: #E8957A; --cat-electricite: #8DB4EA; --cat-plomberie: #7CC7D2; --cat-chauffage: #EBA36A;
   --cat-eclairage: #E3C25A; --cat-multimedia: #B79CE6; --cat-ouvertures: #93C1DE; --cat-equipement: #A6C58E;
 }
+
+/* Carte du compte */
+.compte { display: grid; gap: 14px; }
+.compte-tete { display: flex; align-items: center; gap: 14px; }
+.compte-tete b { font-size: 17px; line-height: 24px; }
+.avatar { width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--accent2); color: #fff; font-size: 24px; font-weight: 600; object-fit: cover; }
+.avatar.vide { background: var(--bg-sunken); color: var(--ink-3); }
+.synchro { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.synchro .ico { margin-top: 0; }
+.synchro.ok { color: var(--ok); }
+.synchro.attention { color: var(--warn); }
+.compte-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.lien { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border: 0; background: none; color: var(--ink-2); font-size: 15px; font-weight: 600; padding: 0 4px; }
+.lien:hover { color: var(--ink); text-decoration: underline; }
