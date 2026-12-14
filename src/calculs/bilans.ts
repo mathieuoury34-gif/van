@@ -17,6 +17,7 @@ export function masses(p: Projet, avecCharges = true): Masse[] {
 export interface BilanMasse {
   total: number;
   amenagement: number;
+  charges: number;
   cdg: Vec3;
   essieuAV: number;
   essieuAR: number;
@@ -38,6 +39,7 @@ export function bilanMasse(p: Projet, avecCharges = true): BilanMasse {
   const gauche = ms.filter(m => m.cdg[1] > 0).reduce((s, m) => s + m.masse, 0);
   const droite = ms.filter(m => m.cdg[1] < 0).reduce((s, m) => s + m.masse, 0);
   const amenagement = p.objets.reduce((s, o) => s + (o.masse ?? 0), 0);
+  const charges = avecCharges ? p.chargesVariables.reduce((s, c) => s + c.masse, 0) : 0;
   const alertes: string[] = [];
   if (total > p.porteur.ptac) alertes.push(`PTAC dépassé de ${Math.round(total - p.porteur.ptac)} kg`);
   if (essieuAV > p.porteur.maxEssieuAV) alertes.push('Charge maximale de l\'essieu avant dépassée');
@@ -45,17 +47,55 @@ export function bilanMasse(p: Projet, avecCharges = true): BilanMasse {
   const partAV = essieuAV / total;
   if (partAV < 0.4 || partAV > 0.7) alertes.push('Répartition hors de la plage constructeur (40 à 70 % à l\'avant)');
   if (Math.abs(gauche - droite) > 100) alertes.push('Écart gauche / droite supérieur à 100 kg (estimation par objets)');
-  return { total, amenagement, cdg, essieuAV, essieuAR, partAV, ecartGD: gauche - droite, marge: p.porteur.ptac - total, alertes };
+  return { total, amenagement, charges, cdg, essieuAV, essieuAR, partAV, ecartGD: gauche - droite, marge: p.porteur.ptac - total, alertes };
 }
 
-export interface BilanEnergie { whJour: number; lignes: { nom: string; wh: number }[] }
+export interface LigneEnergie { id: string; nom: string; W: number; h: number; wh: number }
+export interface Saison { nom: string; heuresSoleil: number; productionWh: number; soldeWh: number }
+export interface BilanEnergie {
+  whJour: number;
+  lignes: LigneEnergie[];
+  /** Batterie : capacité nominale et énergie réellement utilisable. */
+  batterieAh: number; tension: number; profondeur: number; utileWh: number;
+  autonomieJours: number;
+  solaireWc: number; rendementSolaire: number; saisons: Saison[];
+  boosterA: number; rechargeRouteWhParHeure: number;
+}
+
+/** Hypothèses de production solaire (panneaux à plat, France, heures équivalentes plein soleil) [E]. */
+export const HEURES_SOLEIL = [
+  { nom: 'Été', h: 5 },
+  { nom: 'Printemps / automne', h: 3 },
+  { nom: 'Hiver', h: 1 },
+];
+
+/** Lit une valeur numérique dans le nom d'un objet, par exemple « 2 × 200 Wc » ou « 300 Ah ». */
+function lire(p: Projet, id: string, motif: RegExp, defaut: number): number {
+  const o = p.objets.find(x => x.id === id);
+  const m = o && `${o.nom} ${o.ref ?? ''}`.match(motif);
+  if (!m) return defaut;
+  return m.slice(1).filter(Boolean).map(Number).reduce((a, b) => a * b, 1);
+}
 
 export function bilanEnergie(p: Projet): BilanEnergie {
   const lignes = p.objets
     .filter(o => o.conso)
-    .map(o => ({ nom: o.nom, wh: o.conso!.W * o.conso!.hJour }))
+    .map(o => ({ id: o.id, nom: o.nom, W: o.conso!.W, h: o.conso!.hJour, wh: o.conso!.W * o.conso!.hJour }))
     .sort((a, b) => b.wh - a.wh);
-  return { whJour: lignes.reduce((s, l) => s + l.wh, 0), lignes };
+  const whJour = lignes.reduce((s, l) => s + l.wh, 0);
+  const batterieAh = lire(p, 'batterie', /(\d+)\s*Ah/, 300), tension = 12.8, profondeur = 0.9;
+  const utileWh = batterieAh * tension * profondeur;
+  const solaireWc = lire(p, 'panneaux', /(\d+)\s*×\s*(\d+)\s*Wc/, 400);
+  const rendementSolaire = 0.75;
+  const saisons = HEURES_SOLEIL.map(s => {
+    const productionWh = solaireWc * s.h * rendementSolaire;
+    return { nom: s.nom, heuresSoleil: s.h, productionWh, soldeWh: productionWh - whJour };
+  });
+  const boosterA = lire(p, 'orion', /12\/12-(\d+)/, 30);
+  return {
+    whJour, lignes, batterieAh, tension, profondeur, utileWh, autonomieJours: utileWh / whJour,
+    solaireWc, rendementSolaire, saisons, boosterA, rechargeRouteWhParHeure: boosterA * tension,
+  };
 }
 
 export interface Budget { total: number; phase1: number; phase2: number }
@@ -106,4 +146,9 @@ function contient(a: Objet, b: Objet): boolean {
     if (b.pos![k] < a.pos![k] - 1 || b.pos![k] + b.dims![k] > a.pos![k] + a.dims![k] + 1) return false;
   }
   return true;
+}
+
+/** Les éléments les plus lourds de l'aménagement, du plus lourd au plus léger. */
+export function plusLourds(p: Projet, n = 8): { nom: string; masse: number }[] {
+  return p.objets.filter(o => o.masse).map(o => ({ nom: o.nom, masse: o.masse! })).sort((a, b) => b.masse - a.masse).slice(0, n);
 }

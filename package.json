@@ -14,7 +14,10 @@
     "three": "0.181.0"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/source-serif-4": "^5.3.2",
     "@types/three": "0.181.0",
+    "lucide": "^1.91.0",
     "typescript": "5.9.3",
     "vite": "7.2.4",
     "vitest": "4.0.14"

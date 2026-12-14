@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MM, versThree } from '../modele/repere';
+import { MM } from '../modele/repere';
 import type { Porteur } from '../modele/types';
 import { materiau } from './materiaux';
 import { boite } from './objets';
@@ -71,40 +71,5 @@ export function construireCaisse(p: Porteur, paroi: number, sol: number, plafond
   portes.add(boite([L - 1, -la / 2 + 120, ha * 0.55], [42, la / 2 - 160, ha * 0.33], materiau('vitre')));
   portes.add(boite([L - 1, 40, ha * 0.55], [42, la / 2 - 160, ha * 0.33], materiau('vitre')));
   grp('caisse-portes-ar', 'Portes arrière vitrées', true, portes);
-  grp('caisse-carrosserie', 'Carrosserie extérieure et cabine (fantôme)', true, carrosserie(p));
   return parts;
-}
-
-/** Silhouette extérieure simplifiée (cabine, roues) pour situer l'aménagement. */
-function carrosserie(p: Porteur): THREE.Object3D {
-  const g = new THREE.Group();
-  const mat = materiau('carrosserie');
-  const sol = -560; // hauteur du plancher au-dessus de la route ≈ 560 mm [E]
-  const avant = p.essieuAV_X - 948; // porte-à-faux avant ≈ 948 mm [E]
-  const toit = p.Hint + 40;
-  const prof: [number, number][] = [
-    [p.Lpl + 60, -380], [p.Lpl + 60, toit], [-850, toit], [-1650, 1150], [avant + 120, 820], [avant, 600], [avant, -380],
-  ];
-  const s = new THREE.Shape(prof.map(([x, z]) => new THREE.Vector2(x * MM, z * MM)));
-  const lh = p.lmax + 120;
-  const geo = new THREE.ExtrudeGeometry(s, { depth: lh * MM, bevelEnabled: false });
-  geo.translate(0, 0, -lh / 2 * MM);
-  g.add(new THREE.Mesh(geo, mat));
-  // Roues 215/70 R15 ≈ Ø 680
-  const pneu = materiau('pneu');
-  const r = 340, zc = sol + r, voie = 1790;
-  for (const x of [p.essieuAV_X, p.essieuAR_X]) for (const s2 of [-1, 1]) {
-    const roue = new THREE.Mesh(new THREE.CylinderGeometry(r * MM, r * MM, 215 * MM, 32), pneu);
-    roue.rotation.x = Math.PI / 2;
-    roue.position.set(...versThree([x, s2 * voie / 2, zc]));
-    g.add(roue);
-  }
-  // Sol (route) discret
-  const route = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), new THREE.MeshStandardMaterial({ color: '#cfd3d6', roughness: 1 }));
-  route.rotation.x = -Math.PI / 2;
-  route.position.set(1, sol * MM - 0.001, 0);
-  route.name = 'route';
-  route.userData.nonSelectionnable = true;
-  g.add(route);
-  return g;
 }
