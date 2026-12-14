@@ -1,0 +1,1713 @@
+{
+ "id": "van-mathieu",
+ "nom": "Van de Mathieu",
+ "version": "0.1.0",
+ "majLe": "2026-12-14",
+ "source": "docs/cahier-des-charges-v1.md",
+ "repere": "X arrière depuis la cloison cabine, Y gauche, Z haut depuis le plancher tôle ; mm",
+ "porteur": {
+  "modele": "Fiat Ducato L3H2 (X290)",
+  "Lpl": 3705,
+  "lmax": 1870,
+  "lPdR": 1422,
+  "Hint": 1932,
+  "empattement": 4035,
+  "essieuAV_X": -1335,
+  "essieuAR_X": 2700,
+  "longueurHT": 5998,
+  "porteAR": [
+   1562,
+   1790
+  ],
+  "porteLat": [
+   1250,
+   1485
+  ],
+  "passageRoue": {
+   "X": [
+    2250,
+    3150
+   ],
+   "Z": 300
+  },
+  "masseVide": 2100,
+  "cdgVide": [
+   279,
+   0,
+   700
+  ],
+  "ptac": 3500,
+  "maxEssieuAV": 1850,
+  "maxEssieuAR": 2000,
+  "fiabilite": "V (cotes caisse) / E (essieux, masse)"
+ },
+ "couches": {
+  "sol": 45,
+  "plafond": 1880,
+  "paroi": 40
+ },
+ "occupants": [
+  {
+   "nom": "Occupant 1",
+   "taille": 1820
+  },
+  {
+   "nom": "Occupant 2",
+   "taille": 1690
+  }
+ ],
+ "chargesVariables": [
+  {
+   "nom": "2 personnes",
+   "masse": 150,
+   "pos": [
+    300,
+    0,
+    500
+   ]
+  },
+  {
+   "nom": "Eau propre 100 L",
+   "masse": 100,
+   "pos": [
+    2975,
+    745,
+    400
+   ]
+  },
+  {
+   "nom": "Petit chien",
+   "masse": 8,
+   "pos": [
+    800,
+    0,
+    100
+   ]
+  },
+  {
+   "nom": "Bagages, vivres, vaisselle",
+   "masse": 120,
+   "pos": [
+    2200,
+    0,
+    400
+   ]
+  }
+ ],
+ "objets": [
+  {
+   "id": "g-plancher",
+   "nom": "Plancher",
+   "categorie": "isolation",
+   "forme": "groupe"
+  },
+  {
+   "id": "plancher",
+   "nom": "Plancher XPS 25 + CP 15 + vinyle bois",
+   "categorie": "isolation",
+   "pos": [
+    0,
+    -935,
+    0
+   ],
+   "dims": [
+    3705,
+    1870,
+    45
+   ],
+   "parent": "g-plancher",
+   "materiau": "vinyle-bois",
+   "masse": 55,
+   "prix": 450,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "g-dinette",
+   "nom": "Dînette",
+   "categorie": "mobilier",
+   "forme": "groupe"
+  },
+  {
+   "id": "banquette-coffre",
+   "nom": "Coffre de banquette",
+   "categorie": "mobilier",
+   "pos": [
+    500,
+    95,
+    45
+   ],
+   "dims": [
+    480,
+    800,
+    360
+   ],
+   "parent": "g-dinette",
+   "forme": "caisson",
+   "facade": "X-",
+   "tiroirs": 1,
+   "materiau": "cp-bouleau",
+   "masse": 18,
+   "prix": 180,
+   "phase": 1,
+   "fiabilite": "E",
+   "notes": "Contient le tiroir des toilettes Trelino et du rangement."
+  },
+  {
+   "id": "banquette-coussin",
+   "nom": "Coussin d'assise (lin terracotta)",
+   "categorie": "mobilier",
+   "pos": [
+    500,
+    95,
+    405
+   ],
+   "dims": [
+    480,
+    800,
+    90
+   ],
+   "parent": "g-dinette",
+   "materiau": "tissu-terracotta",
+   "masse": 4,
+   "prix": 150,
+   "phase": 1,
+   "fiabilite": "E",
+   "notes": "Assise à 450 mm du sol fini."
+  },
+  {
+   "id": "banquette-dossier",
+   "nom": "Dossier incliné",
+   "categorie": "mobilier",
+   "pos": [
+    980,
+    95,
+    495
+   ],
+   "dims": [
+    70,
+    800,
+    450
+   ],
+   "parent": "g-dinette",
+   "materiau": "tissu-terracotta",
+   "masse": 5,
+   "prix": 120,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "trelino",
+   "nom": "Toilettes séparatrices Trelino (tiroir)",
+   "categorie": "plomberie",
+   "pos": [
+    540,
+    450,
+    65
+   ],
+   "dims": [
+    330,
+    390,
+    330
+   ],
+   "parent": "g-dinette",
+   "materiau": "blanc",
+   "masse": 5,
+   "prix": 520,
+   "phase": 1,
+   "ref": "Trelino Evo L",
+   "fiabilite": "V"
+  },
+  {
+   "id": "table-pied",
+   "nom": "Pied Lagun",
+   "categorie": "mobilier",
+   "pos": [
+    150,
+    300,
+    45
+   ],
+   "dims": [
+    60,
+    60,
+    655
+   ],
+   "parent": "g-dinette",
+   "forme": "cylindre",
+   "materiau": "alu",
+   "masse": 4,
+   "prix": 180,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "table",
+   "nom": "Plateau 700 × 500",
+   "categorie": "mobilier",
+   "pos": [
+    -50,
+    0,
+    720
+   ],
+   "dims": [
+    500,
+    700,
+    25
+   ],
+   "parent": "g-dinette",
+   "materiau": "chene",
+   "masse": 7,
+   "prix": 120,
+   "phase": 1,
+   "fiabilite": "E",
+   "notes": "Plateau à 700 mm du sol fini, pivote vers les sièges cabine."
+  },
+  {
+   "id": "ecran-vesa",
+   "nom": "Écran externe sur bras VESA",
+   "categorie": "multimedia",
+   "pos": [
+    1000,
+    60,
+    1045
+   ],
+   "dims": [
+    30,
+    560,
+    340
+   ],
+   "parent": "g-dinette",
+   "materiau": "noir",
+   "masse": 4,
+   "prix": 250,
+   "phase": 2,
+   "fiabilite": "E",
+   "conso": {
+    "W": 20,
+    "hJour": 5
+   }
+  },
+  {
+   "id": "g-cuisine",
+   "nom": "Cuisine",
+   "categorie": "cuisine",
+   "forme": "groupe"
+  },
+  {
+   "id": "cuisine-bas",
+   "nom": "Meuble bas cuisine 1 200 (3 tiroirs)",
+   "categorie": "cuisine",
+   "pos": [
+    1050,
+    445,
+    45
+   ],
+   "dims": [
+    1200,
+    450,
+    873
+   ],
+   "parent": "g-cuisine",
+   "forme": "caisson",
+   "facade": "Y-",
+   "tiroirs": 3,
+   "materiau": "cp-bouleau",
+   "masse": 32,
+   "prix": 450,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "plan-travail",
+   "nom": "Plan de travail chêne massif 27",
+   "categorie": "cuisine",
+   "pos": [
+    1050,
+    425,
+    918
+   ],
+   "dims": [
+    1200,
+    470,
+    27
+   ],
+   "parent": "g-cuisine",
+   "materiau": "chene",
+   "masse": 11,
+   "prix": 220,
+   "phase": 1,
+   "fiabilite": "E",
+   "notes": "Dessus à 900 mm du sol fini."
+  },
+  {
+   "id": "feux",
+   "nom": "Réchaud gaz 2 feux encastré",
+   "categorie": "cuisine",
+   "pos": [
+    1120,
+    500,
+    925
+   ],
+   "dims": [
+    500,
+    330,
+    25
+   ],
+   "parent": "g-cuisine",
+   "dansObjet": [
+    "plan-travail"
+   ],
+   "materiau": "inox",
+   "masse": 5,
+   "prix": 250,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "evier",
+   "nom": "Évier 350 × 300",
+   "categorie": "cuisine",
+   "pos": [
+    1760,
+    520,
+    795
+   ],
+   "dims": [
+    350,
+    300,
+    150
+   ],
+   "parent": "g-cuisine",
+   "dansObjet": [
+    "cuisine-bas",
+    "plan-travail"
+   ],
+   "materiau": "inox",
+   "masse": 3,
+   "prix": 120,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "mitigeur",
+   "nom": "Mitigeur douchette extractible",
+   "categorie": "plomberie",
+   "pos": [
+    1910,
+    800,
+    945
+   ],
+   "dims": [
+    40,
+    40,
+    280
+   ],
+   "parent": "g-cuisine",
+   "forme": "cylindre",
+   "materiau": "inox",
+   "masse": 1.2,
+   "prix": 90,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "cuisine-haut",
+   "nom": "Placard de pavillon cuisine",
+   "categorie": "cuisine",
+   "pos": [
+    1050,
+    545,
+    1530
+   ],
+   "dims": [
+    1200,
+    350,
+    350
+   ],
+   "parent": "g-cuisine",
+   "forme": "caisson",
+   "facade": "Y-",
+   "portes": 3,
+   "materiau": "cp-bouleau",
+   "masse": 12,
+   "prix": 200,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "rallonge",
+   "nom": "Rallonge rabattable (repliée contre la façade)",
+   "categorie": "cuisine",
+   "pos": [
+    1650,
+    405,
+    495
+   ],
+   "dims": [
+    600,
+    20,
+    400
+   ],
+   "parent": "g-cuisine",
+   "materiau": "chene",
+   "masse": 2,
+   "prix": 60,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "eaux-grises",
+   "nom": "Réservoir eaux grises 50 L",
+   "categorie": "plomberie",
+   "pos": [
+    1080,
+    480,
+    45
+   ],
+   "dims": [
+    500,
+    380,
+    260
+   ],
+   "parent": "g-cuisine",
+   "materiau": "gris",
+   "masse": 4,
+   "prix": 110,
+   "phase": 1,
+   "fiabilite": "E",
+   "notes": "Dans le volume chauffé, sous les tiroirs."
+  },
+  {
+   "id": "pompe",
+   "nom": "Pompe 10 L/min 2,1 bar + vase",
+   "categorie": "plomberie",
+   "pos": [
+    1650,
+    500,
+    45
+   ],
+   "dims": [
+    200,
+    130,
+    120
+   ],
+   "parent": "g-cuisine",
+   "materiau": "noir",
+   "masse": 2.5,
+   "prix": 130,
+   "phase": 1,
+   "fiabilite": "V",
+   "conso": {
+    "W": 40,
+    "hJour": 0.25
+   }
+  },
+  {
+   "id": "g-colonne",
+   "nom": "Colonne frigo et penderie",
+   "categorie": "mobilier",
+   "forme": "groupe"
+  },
+  {
+   "id": "colonne-frigo",
+   "nom": "Colonne frigo",
+   "categorie": "mobilier",
+   "pos": [
+    1250,
+    -895,
+    45
+   ],
+   "dims": [
+    550,
+    550,
+    1835
+   ],
+   "parent": "g-colonne",
+   "forme": "caisson",
+   "facade": "Y+",
+   "materiau": "cp-bouleau",
+   "masse": 20,
+   "prix": 220,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "frigo",
+   "nom": "Réfrigérateur compression 80 L (porte frontale)",
+   "categorie": "cuisine",
+   "pos": [
+    1262,
+    -885,
+    780
+   ],
+   "dims": [
+    526,
+    540,
+    820
+   ],
+   "parent": "g-colonne",
+   "materiau": "noir",
+   "masse": 24,
+   "prix": 950,
+   "phase": 1,
+   "ref": "Dometic CRX 80 / Vitrifrigo C75i",
+   "fiabilite": "E",
+   "conso": {
+    "W": 45,
+    "hJour": 8
+   }
+  },
+  {
+   "id": "penderie",
+   "nom": "Penderie 350",
+   "categorie": "mobilier",
+   "pos": [
+    1800,
+    -895,
+    45
+   ],
+   "dims": [
+    350,
+    550,
+    1835
+   ],
+   "parent": "g-colonne",
+   "forme": "caisson",
+   "facade": "Y+",
+   "portes": 1,
+   "materiau": "cp-bouleau",
+   "masse": 14,
+   "prix": 150,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "placard-porte",
+   "nom": "Placard de pavillon au-dessus de la porte",
+   "categorie": "mobilier",
+   "pos": [
+    50,
+    -895,
+    1600
+   ],
+   "dims": [
+    1150,
+    350,
+    280
+   ],
+   "parent": "g-colonne",
+   "forme": "caisson",
+   "facade": "Y+",
+   "portes": 3,
+   "materiau": "cp-bouleau",
+   "masse": 9,
+   "prix": 150,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "g-lit",
+   "nom": "Lit transversal",
+   "categorie": "couchage",
+   "forme": "groupe"
+  },
+  {
+   "id": "lit-plateau",
+   "nom": "Plateau de lit CP 15 percé",
+   "categorie": "couchage",
+   "pos": [
+    2250,
+    -895,
+    880
+   ],
+   "dims": [
+    1400,
+    1790,
+    15
+   ],
+   "parent": "g-lit",
+   "materiau": "cp-bouleau",
+   "masse": 17,
+   "prix": 90,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "lit-ossature",
+   "nom": "Ossature de lit (tasseaux + montants)",
+   "categorie": "couchage",
+   "pos": [
+    2250,
+    -895,
+    45
+   ],
+   "dims": [
+    40,
+    1790,
+    835
+   ],
+   "parent": "g-lit",
+   "materiau": "bois",
+   "masse": 12,
+   "prix": 80,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "tapis-3d",
+   "nom": "Tapis 3D anti-condensation",
+   "categorie": "couchage",
+   "pos": [
+    2250,
+    -925,
+    895
+   ],
+   "dims": [
+    1400,
+    1850,
+    15
+   ],
+   "parent": "g-lit",
+   "materiau": "gris",
+   "masse": 3,
+   "prix": 90,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "matelas",
+   "nom": "Matelas mousse HR 140 × 185 × 12",
+   "categorie": "couchage",
+   "pos": [
+    2250,
+    -925,
+    910
+   ],
+   "dims": [
+    1400,
+    1850,
+    120
+   ],
+   "parent": "g-lit",
+   "materiau": "blanc-tissu",
+   "masse": 16,
+   "prix": 350,
+   "phase": 1,
+   "fiabilite": "E",
+   "notes": "Tête côté conducteur. 1 850 mm en travers : exige des parois amincies dans la zone du lit (isolation entre nervures + habillage fin), à vérifier par mesure."
+  },
+  {
+   "id": "liseuse-g1",
+   "nom": "Liseuse orientable (1)",
+   "categorie": "eclairage",
+   "pos": [
+    2350,
+    830,
+    1250
+   ],
+   "dims": [
+    60,
+    60,
+    60
+   ],
+   "parent": "g-lit",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.2,
+   "prix": 35,
+   "phase": 1,
+   "fiabilite": "E",
+   "lumiere": {
+    "lm": 150,
+    "K": 3000
+   },
+   "conso": {
+    "W": 2,
+    "hJour": 0.5
+   }
+  },
+  {
+   "id": "liseuse-g2",
+   "nom": "Liseuse orientable (2)",
+   "categorie": "eclairage",
+   "pos": [
+    3450,
+    830,
+    1250
+   ],
+   "dims": [
+    60,
+    60,
+    60
+   ],
+   "parent": "g-lit",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.2,
+   "prix": 35,
+   "phase": 1,
+   "fiabilite": "E",
+   "lumiere": {
+    "lm": 150,
+    "K": 3000
+   },
+   "conso": {
+    "W": 2,
+    "hJour": 0.5
+   }
+  },
+  {
+   "id": "g-garage",
+   "nom": "Garage sous le lit",
+   "categorie": "equipement",
+   "forme": "groupe"
+  },
+  {
+   "id": "reservoir-propre",
+   "nom": "Réservoir eau propre 100 L (passage de roue)",
+   "categorie": "plomberie",
+   "pos": [
+    2350,
+    600,
+    45
+   ],
+   "dims": [
+    1250,
+    290,
+    770
+   ],
+   "parent": "g-garage",
+   "materiau": "blanc",
+   "masse": 8,
+   "prix": 230,
+   "phase": 1,
+   "ref": "Aplast 112 L Ducato",
+   "fiabilite": "V",
+   "notes": "Plein : +100 kg."
+  },
+  {
+   "id": "velo",
+   "nom": "Vélo de route (roue AV démontée)",
+   "categorie": "equipement",
+   "pos": [
+    2450,
+    -500,
+    45
+   ],
+   "dims": [
+    1100,
+    250,
+    820
+   ],
+   "parent": "g-garage",
+   "materiau": "noir",
+   "masse": 9,
+   "fiabilite": "E",
+   "notes": "Hauteur à mesurer : garage ≈ 835 mm sous le plateau."
+  },
+  {
+   "id": "rails",
+   "nom": "Rails L-track (×2)",
+   "categorie": "equipement",
+   "pos": [
+    2300,
+    -880,
+    45
+   ],
+   "dims": [
+    1300,
+    30,
+    10
+   ],
+   "parent": "g-garage",
+   "materiau": "alu",
+   "masse": 2,
+   "prix": 80,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "g-elec",
+   "nom": "Électricité",
+   "categorie": "electricite",
+   "forme": "groupe"
+  },
+  {
+   "id": "batterie",
+   "nom": "Batterie LiFePO4 12 V 300 Ah",
+   "categorie": "electricite",
+   "pos": [
+    3330,
+    -880,
+    55
+   ],
+   "dims": [
+    265,
+    359,
+    206
+   ],
+   "parent": "g-elec",
+   "materiau": "bleu",
+   "masse": 29,
+   "prix": 1400,
+   "phase": 1,
+   "ref": "Victron 12,8 V 330 Ah Smart (cotes)",
+   "fiabilite": "V",
+   "notes": "Phase 1 possible avec 200 Ah (237 × 321 × 152, 20 kg)."
+  },
+  {
+   "id": "multiplus",
+   "nom": "Combiné MultiPlus 12/1200 (convertisseur + chargeur)",
+   "categorie": "electricite",
+   "pos": [
+    3550,
+    -700,
+    305
+   ],
+   "dims": [
+    110,
+    380,
+    220
+   ],
+   "parent": "g-elec",
+   "materiau": "bleu",
+   "masse": 10,
+   "prix": 750,
+   "phase": 1,
+   "fiabilite": "E",
+   "conso": {
+    "W": 10,
+    "hJour": 6
+   }
+  },
+  {
+   "id": "orion",
+   "nom": "Booster DC-DC Orion 12/12-30",
+   "categorie": "electricite",
+   "pos": [
+    3550,
+    -300,
+    345
+   ],
+   "dims": [
+    86,
+    187,
+    131
+   ],
+   "parent": "g-elec",
+   "materiau": "bleu",
+   "masse": 1.8,
+   "prix": 260,
+   "phase": 1,
+   "fiabilite": "V"
+  },
+  {
+   "id": "mppt",
+   "nom": "Régulateur solaire MPPT 100/30",
+   "categorie": "electricite",
+   "pos": [
+    3550,
+    -80,
+    345
+   ],
+   "dims": [
+    70,
+    130,
+    186
+   ],
+   "parent": "g-elec",
+   "materiau": "bleu",
+   "masse": 1.3,
+   "prix": 200,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "cerbo",
+   "nom": "Cerbo GX",
+   "categorie": "electricite",
+   "pos": [
+    3550,
+    -880,
+    565
+   ],
+   "dims": [
+    48,
+    154,
+    78
+   ],
+   "parent": "g-elec",
+   "materiau": "bleu",
+   "masse": 0.5,
+   "prix": 300,
+   "phase": 2,
+   "fiabilite": "V",
+   "conso": {
+    "W": 3,
+    "hJour": 24
+   }
+  },
+  {
+   "id": "ecran-gx",
+   "nom": "Écran de contrôle (près de la porte)",
+   "categorie": "electricite",
+   "pos": [
+    1229,
+    -500,
+    1250
+   ],
+   "dims": [
+    20,
+    130,
+    90
+   ],
+   "parent": "g-elec",
+   "materiau": "noir",
+   "masse": 0.3,
+   "prix": 200,
+   "phase": 2,
+   "fiabilite": "E",
+   "conso": {
+    "W": 1.5,
+    "hJour": 24
+   }
+  },
+  {
+   "id": "panneaux",
+   "nom": "Panneaux solaires 2 × 200 Wc",
+   "categorie": "electricite",
+   "pos": [
+    800,
+    -880,
+    1972
+   ],
+   "dims": [
+    2000,
+    1760,
+    35
+   ],
+   "parent": "g-elec",
+   "materiau": "noir",
+   "masse": 24,
+   "prix": 500,
+   "phase": 1,
+   "fiabilite": "E",
+   "visibleDefaut": false,
+   "notes": "Sur le toit : masqués par défaut pour voir l'intérieur."
+  },
+  {
+   "id": "routeur",
+   "nom": "Routeur 4G/5G",
+   "categorie": "multimedia",
+   "pos": [
+    3550,
+    200,
+    545
+   ],
+   "dims": [
+    40,
+    200,
+    150
+   ],
+   "parent": "g-elec",
+   "materiau": "gris",
+   "masse": 0.8,
+   "prix": 350,
+   "phase": 2,
+   "fiabilite": "E",
+   "conso": {
+    "W": 8,
+    "hJour": 10
+   }
+  },
+  {
+   "id": "starlink",
+   "nom": "Starlink Mini (rangé, posé dehors)",
+   "categorie": "multimedia",
+   "pos": [
+    2900,
+    -230,
+    45
+   ],
+   "dims": [
+    300,
+    260,
+    40
+   ],
+   "parent": "g-elec",
+   "materiau": "blanc",
+   "masse": 1.2,
+   "prix": 300,
+   "phase": 2,
+   "fiabilite": "V",
+   "conso": {
+    "W": 30,
+    "hJour": 4
+   }
+  },
+  {
+   "id": "ordis",
+   "nom": "2 ordinateurs portables (charge)",
+   "categorie": "multimedia",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "dims": [
+    0,
+    0,
+    0
+   ],
+   "parent": "g-elec",
+   "forme": "virtuel",
+   "conso": {
+    "W": 45,
+    "hJour": 8
+   },
+   "fiabilite": "E"
+  },
+  {
+   "id": "g-chauffage",
+   "nom": "Chauffage et ventilation",
+   "categorie": "chauffage",
+   "forme": "groupe"
+  },
+  {
+   "id": "chauffage",
+   "nom": "Chauffage diesel 2 kW (Autoterm Air 2D)",
+   "categorie": "chauffage",
+   "pos": [
+    -600,
+    -600,
+    0
+   ],
+   "dims": [
+    310,
+    120,
+    118
+   ],
+   "parent": "g-chauffage",
+   "materiau": "gris",
+   "masse": 2.6,
+   "prix": 850,
+   "phase": 1,
+   "fiabilite": "V",
+   "notes": "Sous le siège passager ; bouche vers la dînette.",
+   "conso": {
+    "W": 12,
+    "hJour": 6
+   }
+  },
+  {
+   "id": "maxxfan-cuisine",
+   "nom": "Extracteur MaxxFan Deluxe (cuisine)",
+   "categorie": "ouvertures",
+   "pos": [
+    1450,
+    200,
+    1880
+   ],
+   "dims": [
+    400,
+    400,
+    52
+   ],
+   "parent": "g-chauffage",
+   "materiau": "blanc",
+   "masse": 6,
+   "prix": 300,
+   "phase": 1,
+   "fiabilite": "V",
+   "conso": {
+    "W": 15,
+    "hJour": 2
+   }
+  },
+  {
+   "id": "lanterneau-lit",
+   "nom": "Lanterneau 40 × 40 (dînette)",
+   "categorie": "ouvertures",
+   "pos": [
+    250,
+    -200,
+    1880
+   ],
+   "dims": [
+    400,
+    400,
+    52
+   ],
+   "parent": "g-chauffage",
+   "materiau": "blanc",
+   "masse": 4,
+   "prix": 150,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "g-ouvertures",
+   "nom": "Ouvertures",
+   "categorie": "ouvertures",
+   "forme": "groupe"
+  },
+  {
+   "id": "baie-lit",
+   "nom": "Baie ouvrante lit 900 × 500 (issue de secours)",
+   "categorie": "ouvertures",
+   "pos": [
+    2500,
+    895,
+    1000
+   ],
+   "dims": [
+    900,
+    40,
+    500
+   ],
+   "parent": "g-ouvertures",
+   "forme": "ouverture",
+   "materiau": "vitre",
+   "masse": 8,
+   "prix": 480,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "baie-dinette",
+   "nom": "Baie ouvrante dînette 700 × 450",
+   "categorie": "ouvertures",
+   "pos": [
+    400,
+    895,
+    1000
+   ],
+   "dims": [
+    700,
+    40,
+    450
+   ],
+   "parent": "g-ouvertures",
+   "forme": "ouverture",
+   "materiau": "vitre",
+   "masse": 6,
+   "prix": 410,
+   "phase": 2,
+   "fiabilite": "E"
+  },
+  {
+   "id": "porte-lat",
+   "nom": "Porte coulissante (baie d'origine)",
+   "categorie": "ouvertures",
+   "pos": [
+    0,
+    -935,
+    45
+   ],
+   "dims": [
+    1250,
+    40,
+    1440
+   ],
+   "parent": "g-ouvertures",
+   "forme": "ouverture",
+   "materiau": "vitre",
+   "fiabilite": "V"
+  },
+  {
+   "id": "g-eclairage",
+   "nom": "Éclairage",
+   "categorie": "eclairage",
+   "forme": "groupe"
+  },
+  {
+   "id": "spot-1",
+   "nom": "Spot Ø 60 3 000 K (1)",
+   "categorie": "eclairage",
+   "pos": [
+    350,
+    0,
+    1864
+   ],
+   "dims": [
+    60,
+    60,
+    16
+   ],
+   "parent": "g-eclairage",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.1,
+   "prix": 15,
+   "phase": 1,
+   "fiabilite": "V",
+   "lumiere": {
+    "lm": 165,
+    "K": 3000
+   },
+   "conso": {
+    "W": 3,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "spot-2",
+   "nom": "Spot Ø 60 3 000 K (2)",
+   "categorie": "eclairage",
+   "pos": [
+    900,
+    -300,
+    1864
+   ],
+   "dims": [
+    60,
+    60,
+    16
+   ],
+   "parent": "g-eclairage",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.1,
+   "prix": 15,
+   "phase": 1,
+   "fiabilite": "V",
+   "lumiere": {
+    "lm": 165,
+    "K": 3000
+   },
+   "conso": {
+    "W": 3,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "spot-3",
+   "nom": "Spot Ø 60 3 000 K (3)",
+   "categorie": "eclairage",
+   "pos": [
+    900,
+    300,
+    1864
+   ],
+   "dims": [
+    60,
+    60,
+    16
+   ],
+   "parent": "g-eclairage",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.1,
+   "prix": 15,
+   "phase": 1,
+   "fiabilite": "V",
+   "lumiere": {
+    "lm": 165,
+    "K": 3000
+   },
+   "conso": {
+    "W": 3,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "spot-4",
+   "nom": "Spot Ø 60 3 000 K (4)",
+   "categorie": "eclairage",
+   "pos": [
+    1450,
+    0,
+    1864
+   ],
+   "dims": [
+    60,
+    60,
+    16
+   ],
+   "parent": "g-eclairage",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.1,
+   "prix": 15,
+   "phase": 1,
+   "fiabilite": "V",
+   "lumiere": {
+    "lm": 165,
+    "K": 3000
+   },
+   "conso": {
+    "W": 3,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "spot-5",
+   "nom": "Spot Ø 60 3 000 K (5)",
+   "categorie": "eclairage",
+   "pos": [
+    2000,
+    -300,
+    1864
+   ],
+   "dims": [
+    60,
+    60,
+    16
+   ],
+   "parent": "g-eclairage",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.1,
+   "prix": 15,
+   "phase": 1,
+   "fiabilite": "V",
+   "lumiere": {
+    "lm": 165,
+    "K": 3000
+   },
+   "conso": {
+    "W": 3,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "spot-6",
+   "nom": "Spot Ø 60 3 000 K (6)",
+   "categorie": "eclairage",
+   "pos": [
+    2000,
+    300,
+    1864
+   ],
+   "dims": [
+    60,
+    60,
+    16
+   ],
+   "parent": "g-eclairage",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.1,
+   "prix": 15,
+   "phase": 1,
+   "fiabilite": "V",
+   "lumiere": {
+    "lm": 165,
+    "K": 3000
+   },
+   "conso": {
+    "W": 3,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "spot-7",
+   "nom": "Spot Ø 60 3 000 K (7)",
+   "categorie": "eclairage",
+   "pos": [
+    2550,
+    0,
+    1864
+   ],
+   "dims": [
+    60,
+    60,
+    16
+   ],
+   "parent": "g-eclairage",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.1,
+   "prix": 15,
+   "phase": 1,
+   "fiabilite": "V",
+   "lumiere": {
+    "lm": 165,
+    "K": 3000
+   },
+   "conso": {
+    "W": 3,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "spot-8",
+   "nom": "Spot Ø 60 3 000 K (8)",
+   "categorie": "eclairage",
+   "pos": [
+    3150,
+    0,
+    1864
+   ],
+   "dims": [
+    60,
+    60,
+    16
+   ],
+   "parent": "g-eclairage",
+   "forme": "spot",
+   "materiau": "laiton",
+   "masse": 0.1,
+   "prix": 15,
+   "phase": 1,
+   "fiabilite": "V",
+   "lumiere": {
+    "lm": 165,
+    "K": 3000
+   },
+   "conso": {
+    "W": 3,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "corniche-g",
+   "nom": "Corniche LED COB RGB + 3 000 K (gauche)",
+   "categorie": "eclairage",
+   "pos": [
+    0,
+    820,
+    1500
+   ],
+   "dims": [
+    3600,
+    20,
+    20
+   ],
+   "parent": "g-eclairage",
+   "forme": "led-ruban",
+   "materiau": "led",
+   "masse": 0.6,
+   "prix": 70,
+   "phase": 1,
+   "fiabilite": "E",
+   "lumiere": {
+    "lm": 1100,
+    "K": 3000
+   },
+   "conso": {
+    "W": 8,
+    "hJour": 2
+   }
+  },
+  {
+   "id": "corniche-d",
+   "nom": "Corniche LED COB RGB + 3 000 K (droite)",
+   "categorie": "eclairage",
+   "pos": [
+    2250,
+    -840,
+    1500
+   ],
+   "dims": [
+    1350,
+    20,
+    20
+   ],
+   "parent": "g-eclairage",
+   "forme": "led-ruban",
+   "materiau": "led",
+   "masse": 0.5,
+   "prix": 60,
+   "phase": 1,
+   "fiabilite": "E",
+   "lumiere": {
+    "lm": 900,
+    "K": 3000
+   },
+   "conso": {
+    "W": 6,
+    "hJour": 2
+   }
+  },
+  {
+   "id": "ruban-cuisine",
+   "nom": "Ruban COB sous meuble haut",
+   "categorie": "eclairage",
+   "pos": [
+    1060,
+    560,
+    1520
+   ],
+   "dims": [
+    1180,
+    20,
+    10
+   ],
+   "parent": "g-eclairage",
+   "forme": "led-ruban",
+   "materiau": "led",
+   "masse": 0.3,
+   "prix": 40,
+   "phase": 1,
+   "fiabilite": "E",
+   "lumiere": {
+    "lm": 1300,
+    "K": 3000
+   },
+   "conso": {
+    "W": 9,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "plinthe-ambre",
+   "nom": "Plinthes ambre (nuit)",
+   "categorie": "eclairage",
+   "pos": [
+    1060,
+    425,
+    75
+   ],
+   "dims": [
+    1180,
+    10,
+    10
+   ],
+   "parent": "g-eclairage",
+   "forme": "led-ruban",
+   "materiau": "led-ambre",
+   "masse": 0.2,
+   "prix": 30,
+   "phase": 1,
+   "fiabilite": "E",
+   "lumiere": {
+    "lm": 200,
+    "K": 1800
+   },
+   "conso": {
+    "W": 2,
+    "hJour": 1
+   }
+  },
+  {
+   "id": "g-multimedia",
+   "nom": "Multimédia",
+   "categorie": "multimedia",
+   "forme": "groupe"
+  },
+  {
+   "id": "projecteur",
+   "nom": "Vidéoprojecteur (platine plafond amovible)",
+   "categorie": "multimedia",
+   "pos": [
+    1850,
+    -100,
+    1700
+   ],
+   "dims": [
+    140,
+    200,
+    180
+   ],
+   "parent": "g-multimedia",
+   "materiau": "gris",
+   "masse": 1.1,
+   "prix": 650,
+   "phase": 2,
+   "ref": "XGIMI MoGo 3 Pro",
+   "fiabilite": "V",
+   "conso": {
+    "W": 60,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "toile",
+   "nom": "Toile enroulable 72″ (derrière les sièges cabine)",
+   "categorie": "multimedia",
+   "pos": [
+    -40,
+    -800,
+    900
+   ],
+   "dims": [
+    10,
+    1600,
+    900
+   ],
+   "parent": "g-multimedia",
+   "forme": "toile",
+   "materiau": "toile",
+   "masse": 3,
+   "prix": 90,
+   "phase": 2,
+   "fiabilite": "E"
+  },
+  {
+   "id": "barre-son",
+   "nom": "Barre de son",
+   "categorie": "multimedia",
+   "pos": [
+    -30,
+    -400,
+    1830
+   ],
+   "dims": [
+    70,
+    800,
+    60
+   ],
+   "parent": "g-multimedia",
+   "materiau": "noir",
+   "masse": 2,
+   "prix": 150,
+   "phase": 2,
+   "fiabilite": "E",
+   "conso": {
+    "W": 10,
+    "hJour": 1.5
+   }
+  },
+  {
+   "id": "g-securite",
+   "nom": "Sécurité",
+   "categorie": "equipement",
+   "forme": "groupe"
+  },
+  {
+   "id": "extincteur",
+   "nom": "Extincteur 2 kg",
+   "categorie": "equipement",
+   "pos": [
+    1135,
+    -880,
+    645
+   ],
+   "dims": [
+    110,
+    110,
+    350
+   ],
+   "parent": "g-securite",
+   "forme": "cylindre",
+   "materiau": "rouge",
+   "masse": 3.5,
+   "prix": 40,
+   "phase": 1,
+   "fiabilite": "E"
+  },
+  {
+   "id": "detecteur-co",
+   "nom": "Détecteur CO + fumée",
+   "categorie": "equipement",
+   "pos": [
+    1600,
+    -300,
+    1860
+   ],
+   "dims": [
+    100,
+    100,
+    20
+   ],
+   "parent": "g-securite",
+   "forme": "cylindre",
+   "materiau": "blanc",
+   "masse": 0.2,
+   "prix": 50,
+   "phase": 1,
+   "fiabilite": "E"
+  }
+ ]
+}
