@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b4f8a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icone.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icone-192.png" />
+  <title>Atelier van</title>
+</head>
+<body>
+  <header id="barre">
+    <button id="b-arbre" class="ico" aria-label="Arbre produit">☰</button>
+    <h1>Atelier van <small id="sous-titre"></small></h1>
+    <select id="ambiance" aria-label="Ambiance lumineuse">
+      <option value="jour">Jour</option>
+      <option value="soir">Soir 3 000 K</option>
+      <option value="nuit">Nuit ambre</option>
+      <option value="cinema">Cinéma</option>
+    </select>
+    <button id="b-compte" class="compte">Se connecter</button>
+  </header>
+
+  <main id="zone">
+    <div id="vue3d"></div>
+    <div id="cube"></div>
+    <aside id="arbre" class="tiroir gauche" hidden>
+      <input id="recherche" type="search" placeholder="Rechercher un élément…" />
+      <div id="liste-arbre"></div>
+    </aside>
+    <aside id="infos" class="tiroir droite">
+      <nav id="onglets">
+        <button data-o="props" class="on">Élément</button>
+        <button data-o="masse">Masse</button>
+        <button data-o="energie">Énergie</button>
+        <button data-o="budget">Budget</button>
+        <button data-o="alertes">Alertes</button>
+      </nav>
+      <div id="contenu-infos"></div>
+    </aside>
+    <div id="bandeau" hidden></div>
+    <div id="menu" hidden></div>
+    <div id="panneau-coupe" hidden>
+      <label>Coupe
+        <select id="coupe-axe">
+          <option value="aucune">Aucune</option>
+          <option value="X">Transversale (X)</option>
+          <option value="Y">Longitudinale (Y)</option>
+          <option value="Z">Horizontale (Z)</option>
+        </select>
+      </label>
+      <input id="coupe-val" type="range" min="0" max="3700" value="1500" aria-label="Position de la coupe" />
+      <output id="coupe-out">1 500 mm</output>
+    </div>
+  </main>
+
+  <footer id="outils">
+    <button data-t="3d" class="on">3D</button>
+    <button data-t="plan">Plan 2D</button>
+    <button data-t="visite">Visite</button>
+    <button data-t="mesure">Mesurer</button>
+    <button data-t="coupe">Coupe</button>
+    <button data-t="traits">Traits</button>
+    <button data-t="infos" class="on">Infos</button>
+  </footer>
+
+  <div id="accueil" hidden>
+    <div class="carte">
+      <h2>Atelier van</h2>
+      <p>Le modèle 3D et 2D de ton van aménagé, au millimètre. Connecte-toi pour retrouver tes notes et tes réglages sur tous tes appareils.</p>
+      <button id="acc-google" class="primaire">Se connecter avec Google</button>
+      <button id="acc-sans">Continuer sans compte</button>
+      <p id="acc-info" class="discret"></p>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
