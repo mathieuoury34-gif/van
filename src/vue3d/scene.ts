@@ -1,13 +1,33 @@
 import * as THREE from 'three';
 import { MM, depuisThree, versThree } from '../modele/repere';
 import type { Projet, Vec3 } from '../modele/types';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { construireCaisse, type PartieCaisse } from './caisse';
 import { Gestes } from './gestes';
 import { materiauxEmissifs } from './materiaux';
 import { construireObjet } from './objets';
+import { construireSol, construireVehicule } from './vehicule';
 
 export type Ambiance = 'jour' | 'soir' | 'nuit' | 'cinema';
 export type Vue = 'iso' | 'dessus' | 'dessous' | 'avant' | 'arriere' | 'gauche' | 'droite';
+/** Vues en coupe du véhicule, comme une maquette dont on retire le toit, un flanc ou les portes. */
+export type ModeVue = 'exterieur' | 'interieur' | 'arriere' | 'toit' | 'rayonsx';
+
+/** Parties masquées par chaque mode de vue. */
+const MASQUES: Record<ModeVue, string[]> = {
+  exterieur: [],
+  interieur: ['ext-toit', 'ext-toit-cabine', 'ext-flanc-droit'],
+  toit: ['ext-toit', 'ext-toit-cabine', 'panneaux'],
+  arriere: ['ext-arriere', 'caisse-portes-ar'],
+  rayonsx: [],
+};
+
+export const COULEUR_FOND: Record<Ambiance, string> = { jour: '#efe8dc', soir: '#1a1c22', nuit: '#121318', cinema: '#0c0d10' };
 
 export interface EvenementsScene {
   selection: (id: string | null) => void;
@@ -30,6 +50,14 @@ export class Scene3D {
   private lumieresSoir = new THREE.Group();
   private lumieresNuit = new THREE.Group();
   private lumieresCinema = new THREE.Group();
+  private composer: EffectComposer;
+  private bloom: UnrealBloomPass;
+  private bloomActif = false;
+  private voulu = new Map<string, boolean>();
+  private masques = new Set<string>();
+  private fantome = new THREE.MeshStandardMaterial({ color: '#d9e2ea', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide });
+  modeVueActif: ModeVue = 'interieur';
+  ambianceActive: Ambiance = 'jour';
   private surbrillance: THREE.BoxHelper | null = null;
   private pivot: THREE.Mesh;
   private aRendre = true;
@@ -47,12 +75,23 @@ export class Scene3D {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.localClippingEnabled = true;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     conteneur.appendChild(this.renderer.domElement);
+    RectAreaLightUniformsLib.init();
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
     this.persp = new THREE.PerspectiveCamera(50, 1, 0.02, 200);
     this.ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100);
     this.camera = this.persp;
-    this.scene.background = new THREE.Color('#e9edf1');
+    this.scene.background = new THREE.Color(COULEUR_FOND.jour);
     this.scene.add(this.racine, this.aretes, this.traitMesure);
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.persp));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.3, 0.9);
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
     this.aretes.visible = false;
     this.pivot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 12), new THREE.MeshBasicMaterial({ color: '#e0453a', depthTest: false }));
     this.pivot.renderOrder = 999; this.pivot.visible = false;
@@ -71,11 +110,11 @@ export class Scene3D {
     });
     new ResizeObserver(() => this.redimensionner()).observe(conteneur);
     this.redimensionner();
-    this.vue('iso', false);
+    this.modeVue('interieur', true, false);
     this.ambiance('jour');
     const boucle = (t: number) => {
-      if (this.anim && !this.anim(t)) this.anim = null;
-      if (this.aRendre || this.anim) { this.renderer.render(this.scene, this.camera); this.aRendre = false; this.apresRendu?.(); }
+      if (this.anim && !this.anim(t)) { this.anim = null; this.aRendre = true; } // dernière image de l'animation
+      if (this.aRendre || this.anim) { this.dessiner(); this.aRendre = false; this.apresRendu?.(); }
       requestAnimationFrame(boucle);
     };
     requestAnimationFrame(boucle);
@@ -85,14 +124,25 @@ export class Scene3D {
 
   rendre() { this.aRendre = true; }
 
+  /** Rendu direct le jour ; de nuit, passe de halo (bloom) pour faire rayonner les LED. */
+  dessiner() {
+    if (this.bloomActif) {
+      (this.composer.passes[0] as RenderPass).camera = this.camera;
+      this.composer.render();
+    } else this.renderer.render(this.scene, this.camera);
+  }
+
   private construire() {
     const { porteur, couches } = this.projet;
     this.parties = construireCaisse(porteur, couches.paroi, couches.sol, couches.plafond);
+    for (const v of construireVehicule(this.projet)) this.parties.push({ ...v, visible: true });
+    this.racine.add(construireSol());
     for (const p of this.parties) {
       p.objet.visible = p.visible;
       this.racine.add(p.objet);
       this.objets.set(p.id, p.objet);
     }
+    this.racine.traverse(c => { if (c instanceof THREE.Mesh && c.userData.exterieur) c.userData.matOrig = c.material; });
     for (const o of this.projet.objets) {
       const obj = construireObjet(o);
       if (!obj) continue;
@@ -101,7 +151,7 @@ export class Scene3D {
     }
     // Arêtes pour le style « plan »
     this.racine.traverse(c => {
-      if (!(c instanceof THREE.Mesh) || c.userData.nonSelectionnable) return;
+      if (!(c instanceof THREE.Mesh) || c.userData.nonSelectionnable || c.userData.exterieur) return;
       const l = new THREE.LineSegments(new THREE.EdgesGeometry(c.geometry, 25), new THREE.LineBasicMaterial({ color: '#1b2430' }));
       l.matrixAutoUpdate = false;
       c.updateWorldMatrix(true, false);
@@ -112,57 +162,106 @@ export class Scene3D {
   }
 
   private lumieres() {
-    const ciel = new THREE.HemisphereLight('#ffffff', '#8d8577', 1.6);
-    const soleil = new THREE.DirectionalLight('#fff6e8', 2.2);
-    soleil.position.set(-3, 6, -4);
-    const remplissage = new THREE.DirectionalLight('#dfe8ff', 0.8);
-    remplissage.position.set(5, 3, 4);
-    this.lumieresJour.add(ciel, soleil, remplissage);
-    // Soir : sources réelles aux spots et corniches
-    this.lumieresSoir.add(new THREE.HemisphereLight('#2a3550', '#120d08', 0.25));
+    const c = this.centreVan();
+    // Jour : ciel, soleil avec ombres douces, débouchage
+    const ciel = new THREE.HemisphereLight('#fffaf0', '#a8957a', 0.9);
+    const soleil = new THREE.DirectionalLight('#fff3df', 2.6);
+    soleil.position.set(c.x - 3, 7, c.z - 4.5);
+    soleil.target.position.copy(c);
+    soleil.castShadow = true;
+    soleil.shadow.mapSize.set(2048, 2048);
+    Object.assign(soleil.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 });
+    soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.025; soleil.shadow.radius = 4;
+    const remplissage = new THREE.DirectionalLight('#e4ecff', 0.6);
+    remplissage.position.set(c.x + 5, 3, c.z + 4);
+    this.lumieresJour.add(ciel, soleil, soleil.target, remplissage);
+
+    // Soir / nuit : les vraies sources de l'aménagement, en unités photométriques (lm → cd ou cd/m²)
+    const lune = (g: THREE.Group, k: number) => {
+      const l = new THREE.DirectionalLight('#9fb4ff', k);
+      l.position.set(c.x + 4, 6, c.z + 3);
+      g.add(l, new THREE.HemisphereLight('#2a3550', '#0e0b08', k * 0.6));
+    };
+    lune(this.lumieresSoir, 0.08);
+    lune(this.lumieresNuit, 0.04);
+    lune(this.lumieresCinema, 0.03);
+    // Échelle d'exposition : les flux réels (lm) sont ramenés à l'échelle d'éclairement de la scène de jour,
+    // comme un appareil photo qui allonge son temps de pose la nuit.
+    const POSE = 0.022;
     for (const o of this.projet.objets) {
       if (!o.lumiere || !o.pos || !o.dims) continue;
-      const c = versThree([o.pos[0] + o.dims[0] / 2, o.pos[1] + o.dims[1] / 2, o.pos[2] + o.dims[2] / 2]);
-      const couleur = new THREE.Color().setHSL(o.lumiere.K < 2200 ? 0.08 : 0.1, o.lumiere.K < 2200 ? 1 : 0.55, 0.62);
+      const [x, y, z] = o.pos, [L, l, H] = o.dims;
+      const centre = versThree([x + L / 2, y + l / 2, z + H / 2]);
+      const couleur = new THREE.Color().setHSL(o.lumiere.K < 2200 ? 0.075 : 0.095, o.lumiere.K < 2200 ? 1 : 0.6, o.lumiere.K < 2200 ? 0.55 : 0.72);
+      const groupe = o.lumiere.K < 2200 ? this.lumieresNuit : this.lumieresSoir;
       if (o.forme === 'spot') {
-        // intensité en candelas : flux réparti dans le cône (demi-angle 60°, angle solide π sr)
-        const s = new THREE.SpotLight(couleur, o.lumiere.lm / (2 * Math.PI), 5, Math.PI / 3, 0.7, 2);
-        s.position.set(...c);
-        s.target.position.set(c[0], c[1] - 1, c[2]);
-        (o.categorie === 'eclairage' && o.lumiere.K < 2200 ? this.lumieresNuit : this.lumieresSoir).add(s, s.target);
+        // Spot encastré : demi-angle 50°, pénombre douce ; liseuses orientées vers le lit
+        const liseuse = /liseuse/.test(o.id);
+        const angle = liseuse ? Math.PI / 7 : THREE.MathUtils.degToRad(50);
+        const cd = o.lumiere.lm / (2 * Math.PI * (1 - Math.cos(angle)));
+        const s = new THREE.SpotLight(couleur, cd * POSE, 6, angle, 0.75, 2);
+        s.position.set(...centre);
+        s.position.y -= 0.01;
+        s.target.position.set(centre[0] + (liseuse ? 0.15 : 0), centre[1] - 1, centre[2] - (liseuse ? 0.5 : 0));
+        groupe.add(s, s.target);
+      } else if (o.forme === 'led-ruban') {
+        // Ruban LED derrière diffuseur : source surfacique (luminance = flux / (π × aire))
+        const longueur = Math.max(L, l) * MM, largeur = 0.03;
+        const r = new THREE.RectAreaLight(couleur, (o.lumiere.lm / (Math.PI * longueur * largeur)) * POSE * 0.6, longueur, largeur);
+        r.position.set(...centre);
+        const vers = o.id.startsWith('corniche') ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, -1, 0);
+        if (L < l) r.rotation.y = Math.PI / 2;
+        r.lookAt(r.position.clone().add(vers));
+        if (L < l) r.rotateZ(Math.PI / 2);
+        groupe.add(r);
       } else {
-        const l = new THREE.PointLight(couleur, o.lumiere.lm / (2 * Math.PI), 4, 2);
-        l.position.set(...c);
-        (o.lumiere.K < 2200 ? this.lumieresNuit : this.lumieresSoir).add(l);
+        const p = new THREE.PointLight(couleur, (o.lumiere.lm / (4 * Math.PI)) * POSE, 4, 2);
+        p.position.set(...centre);
+        groupe.add(p);
       }
     }
-    this.lumieresNuit.add(new THREE.HemisphereLight('#1a2238', '#0a0705', 0.12));
     // Cinéma : faisceau du projecteur vers la toile
     const pr = this.projet.objets.find(o => o.id === 'projecteur');
     const toile = this.projet.objets.find(o => o.id === 'toile');
-    this.lumieresCinema.add(new THREE.HemisphereLight('#1a2238', '#0a0705', 0.15));
     if (pr?.pos && pr.dims && toile?.pos && toile.dims) {
-      const c = versThree([pr.pos[0], pr.pos[1] + pr.dims[1] / 2, pr.pos[2] + pr.dims[2] / 2]);
+      const cp = versThree([pr.pos[0], pr.pos[1] + pr.dims[1] / 2, pr.pos[2] + pr.dims[2] / 2]);
       const t = versThree([toile.pos[0] + 20, toile.pos[1] + toile.dims[1] / 2, toile.pos[2] + toile.dims[2] / 2]);
-      const s = new THREE.SpotLight('#cfe0ff', 40, 5, Math.atan((toile.dims[1] / 2) / (pr.pos[0] - toile.pos[0])) * 1.05, 0.2, 2);
-      s.position.set(...c); s.target.position.set(...t);
+      const s = new THREE.SpotLight('#dfe8ff', 2.5, 6, Math.atan((toile.dims[1] / 2) / (pr.pos[0] - toile.pos[0])) * 1.05, 0.15, 2);
+      s.position.set(...cp); s.target.position.set(...t);
       this.lumieresCinema.add(s, s.target);
     }
     this.scene.add(this.lumieresJour, this.lumieresSoir, this.lumieresNuit, this.lumieresCinema);
   }
 
+  /** Couleur de fond de jour, accordée au thème de l'interface (clair ou sombre). */
+  fondJour(couleur: string, sol: string) {
+    COULEUR_FOND.jour = couleur;
+    const r = this.scene.getObjectByName('route') as THREE.Mesh | undefined;
+    const m = (r?.userData.matJour ?? r?.material) as THREE.MeshStandardMaterial | undefined;
+    m?.color.set(sol);
+    this.ambiance(this.ambianceActive);
+  }
+
   ambiance(a: Ambiance) {
+    this.ambianceActive = a;
     this.lumieresJour.visible = a === 'jour';
     this.lumieresSoir.visible = a === 'soir';
-    this.lumieresNuit.visible = a === 'nuit' || a === 'soir';
+    this.lumieresNuit.visible = a === 'nuit' || a === 'soir' || a === 'cinema';
     this.lumieresCinema.visible = a === 'cinema';
     const [led, ambre] = materiauxEmissifs();
-    led.emissiveIntensity = a === 'soir' ? 3 : 0.2;
-    ambre.emissiveIntensity = a === 'soir' || a === 'nuit' ? 3 : 0.2;
-    this.scene.background = new THREE.Color(a === 'jour' ? '#e9edf1' : '#0b0e14');
-    const route = this.scene.getObjectByName('route');
-    if (route) route.visible = a === 'jour';
-    this.renderer.toneMappingExposure = a === 'jour' ? 1 : 1.2;
+    led.emissiveIntensity = a === 'soir' ? 2.5 : 0.15;
+    ambre.emissiveIntensity = a === 'jour' ? 0.15 : a === 'cinema' ? 1 : 2.5;
+    // Le sol extérieur ne reçoit pas la lumière intérieure (pas d'ombres portées par les LED) : sol mat sombre la nuit
+    const sol = this.scene.getObjectByName('route') as THREE.Mesh | undefined;
+    if (sol) {
+      sol.userData.matJour ??= sol.material;
+      sol.userData.matNuit ??= new THREE.MeshBasicMaterial({ color: '#1a1c22', transparent: true, alphaMap: (sol.material as THREE.MeshStandardMaterial).alphaMap });
+      sol.material = a === 'jour' ? sol.userData.matJour : sol.userData.matNuit;
+    }
+    this.scene.background = new THREE.Color(COULEUR_FOND[a]);
+    this.scene.environmentIntensity = a === 'jour' ? 0.9 : 0.04;
+    this.renderer.toneMappingExposure = a === 'jour' ? 1 : 1.25;
+    this.bloomActif = a !== 'jour';
     this.rendre();
   }
 
@@ -170,9 +269,11 @@ export class Scene3D {
     const w = this.conteneur.clientWidth, h = this.conteneur.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h);
+    this.composer.setSize(w, h);
+    this.composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.persp.aspect = w / h;
     this.persp.updateProjectionMatrix();
-    const demi = 2.4;
+    const demi = Math.max(2.2, 3.3 / (w / h)); // tout le véhicule tient dans la largeur
     this.ortho.left = -demi * w / h; this.ortho.right = demi * w / h;
     this.ortho.top = demi; this.ortho.bottom = -demi;
     this.ortho.updateProjectionMatrix();
@@ -246,9 +347,49 @@ export class Scene3D {
 
   // ---------- Visibilité ----------
   afficher(id: string, visible: boolean) {
+    this.voulu.set(id, visible);
     const o = this.objets.get(id);
-    if (o) o.visible = visible;
+    if (o) o.visible = visible && !this.masques.has(id);
     this.majAretes();
+    this.rendre();
+  }
+
+  /** Visibilité voulue par l'utilisateur, indépendamment du mode de vue. */
+  estVoulu(id: string): boolean {
+    return this.voulu.get(id) ?? this.objets.get(id)?.visible ?? false;
+  }
+
+  /** Masque temporairement des parties (vue en coupe), sans toucher aux choix de l'utilisateur. */
+  private masquer(ids: string[]) {
+    for (const [id, o] of this.objets) if (!this.voulu.has(id)) this.voulu.set(id, o.visible || this.masques.has(id));
+    this.masques = new Set(ids);
+    for (const [id, o] of this.objets) o.visible = (this.voulu.get(id) ?? o.visible) && !this.masques.has(id);
+    this.majAretes();
+  }
+
+  /** Vues en coupe du véhicule : extérieur, intérieur (toit et flanc droit retirés), arrière, toit, rayons X. */
+  modeVue(m: ModeVue, deplacer = true, animer = true) {
+    this.modeVueActif = m;
+    this.masquer(MASQUES[m]);
+    this.racine.traverse(c => {
+      if (c instanceof THREE.Mesh && c.userData.matOrig) c.material = m === 'rayonsx' ? this.fantome : c.userData.matOrig;
+      if (c instanceof THREE.Mesh && c.userData.exterieur) c.castShadow = m !== 'rayonsx';
+    });
+    this.majAretes();
+    if (deplacer && this.camera === this.persp) {
+      const p = this.projet.porteur;
+      const centre = new THREE.Vector3(...versThree([m === 'exterieur' || m === 'rayonsx' ? (p.essieuAV_X - 948 + p.Lpl) / 2 : p.Lpl / 2 - 400, 0, m === 'exterieur' ? 500 : 700]));
+      // Direction et rayon apparent à cadrer pour chaque vue
+      const dirs: Record<ModeVue, [number, number, number, number]> = {
+        exterieur: [-0.62, 0.32, -0.72, 3.4], interieur: [0.3, 0.8, -0.62, 2.7], arriere: [1, 0.32, -0.42, 2.5],
+        toit: [0.04, 1, -0.2, 3], rayonsx: [0.45, 0.5, -0.75, 3.3],
+      };
+      const [dx, dy, dz, rayon] = dirs[m];
+      const vfov = THREE.MathUtils.degToRad(this.persp.fov);
+      const hfov = 2 * Math.atan(Math.tan(vfov / 2) * this.persp.aspect);
+      const d = rayon / Math.sin(Math.min(vfov, hfov) / 2);
+      this.allerA(centre.clone().add(new THREE.Vector3(dx, dy, dz).normalize().multiplyScalar(d)), centre, new THREE.Vector3(0, 1, 0), animer);
+    }
     this.rendre();
   }
 
@@ -330,7 +471,19 @@ export class Scene3D {
     this.gestes.mode = actif ? 'plan' : 'orbite';
     this.camera = actif ? this.ortho : this.persp;
     this.ortho.zoom = 1; this.ortho.updateProjectionMatrix();
-    this.vue(actif ? v : 'iso', false);
+    if (actif) {
+      // En plan, on retire ce qui cache l'aménagement depuis le point de vue choisi
+      const masques: Partial<Record<Vue, string[]>> = {
+        dessus: ['ext-toit', 'ext-toit-cabine', 'caisse-pavillon', 'panneaux'],
+        droite: ['ext-flanc-droit', 'caisse-paroi-droite'],
+        gauche: ['ext-flanc-gauche', 'caisse-paroi-gauche'],
+        arriere: ['ext-arriere', 'caisse-portes-ar'],
+        avant: ['ext-cabine', 'ext-toit-cabine', 'cabine-sieges'],
+      };
+      this.masquer(masques[v] ?? []);
+      this.racine.traverse(c => { if (c instanceof THREE.Mesh && c.userData.matOrig) c.material = c.userData.matOrig; });
+    }
+    if (actif) this.vue(v, false); else this.modeVue(this.modeVueActif, true, false);
     this.rendre();
   }
 
@@ -338,7 +491,7 @@ export class Scene3D {
   visite(actif: boolean, yeux = 1700) {
     this.gestes.mode = actif ? 'visite' : 'orbite';
     this.camera = this.persp;
-    if (!actif) { this.persp.fov = 50; this.persp.updateProjectionMatrix(); this.vue('iso'); return; }
+    if (!actif) { this.persp.fov = 50; this.persp.updateProjectionMatrix(); this.modeVue(this.modeVueActif); return; }
     this.persp.fov = 75; this.persp.updateProjectionMatrix();
     const z = this.projet.couches.sol + yeux;
     const pos = new THREE.Vector3(...versThree([500, -250, z]));

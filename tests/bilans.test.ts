@@ -60,3 +60,17 @@ describe('énergie et budget', () => {
     expect(b.phase2).toBeGreaterThan(0);
   });
 });
+
+describe('Bilan énergétique expliqué', () => {
+  it('additionne puissance × durée et calcule la batterie utile', async () => {
+    const { bilanEnergie } = await import('../src/calculs/bilans');
+    const projet = (await import('../projets/van-mathieu.json')).default as unknown as import('../src/modele/types').Projet;
+    const e = bilanEnergie(projet);
+    expect(e.whJour).toBeCloseTo(e.lignes.reduce((s, l) => s + l.W * l.h, 0));
+    expect(e.batterieAh).toBe(300);
+    expect(e.utileWh).toBeCloseTo(300 * 12.8 * 0.9);
+    expect(e.solaireWc).toBe(400);
+    expect(e.saisons[0].productionWh).toBeCloseTo(400 * 5 * 0.75);
+    expect(e.boosterA).toBe(30);
+  });
+});
