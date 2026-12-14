@@ -1,5 +1,5 @@
 // Cache hors ligne : réseau d'abord pour les pages, cache d'abord pour les fichiers versionnés.
-const CACHE = 'myvan-v3';
+const CACHE = 'myvan-v4';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim()));
